@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/action_pin"
+        android:icon="@drawable/ic_pin1"
+        android:title="Pin"
+        app:showAsAction="ifRoom" />
+    <item
+        android:id="@+id/action_color"
+        android:title="Color"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_folder"
+        android:title="Move to Folder"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_hide"
+        android:title="Hide Note"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_to_flashcards"
+        android:title="Convert to Flashcards"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_delete"
+        android:title="Delete"
+        app:showAsAction="never" />
+</menu>

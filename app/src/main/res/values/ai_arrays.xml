@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="ai_model_options">
+        <item>Gemini 2.0 Flash (Fast &amp; Stable)</item>
+        <item>Gemini 2.5 Flash (Latest)</item>
+        <item>Gemini 2.5 Pro (Heavy &amp; Smart)</item>
+        <item>Gemma 3 27B (Open Source)</item>
+    </string-array>
+
+    <string-array name="ai_model_values">
+        <item>models/gemini-2.0-flash</item>
+        <item>models/gemini-2.5-flash</item>
+        <item>models/gemini-2.5-pro</item>
+        <item>models/gemma-3-27b-it</item>
+    </string-array>
+</resources>

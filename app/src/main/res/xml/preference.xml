@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.preference.PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <androidx.preference.PreferenceCategory android:title="Appearance">
+        <androidx.preference.ListPreference
+            android:key="theme_mode"
+            android:title="Theme"
+            android:entries="@array/theme_options"
+            android:entryValues="@array/theme_values"
+            android:defaultValue="0"
+            app:useSimpleSummaryProvider="true" />
+
+        <androidx.preference.ListPreference
+            android:key="font_style"
+            android:title="Font Style"
+            android:entries="@array/font_options"
+            android:entryValues="@array/font_values"
+            android:defaultValue="sans-serif"
+            app:useSimpleSummaryProvider="true" />
+    </androidx.preference.PreferenceCategory>
+
+    <androidx.preference.PreferenceCategory android:title="AI Generation">
+        <androidx.preference.ListPreference
+            android:key="ai_model"
+            android:title="AI Model"
+            app:useSimpleSummaryProvider="true" />
+
+        <androidx.preference.Preference
+            android:key="custom_gemini_api_key"
+            android:title="Custom Gemini API Key"
+            android:summary="Not set (Using default app key)" />
+    </androidx.preference.PreferenceCategory>
+
+    <androidx.preference.PreferenceCategory android:title="Pomodoro Timer">
+        <androidx.preference.Preference
+            android:key="timer_sound"
+            android:title="Timer Alarm Sound"
+            android:summary="Choose the sound to play when a session ends" />
+    </androidx.preference.PreferenceCategory>
+
+    <androidx.preference.PreferenceCategory android:title="Security">
+        <androidx.preference.SwitchPreferenceCompat
+            android:key="lock_enabled"
+            android:title="App Lock"
+            android:defaultValue="false" />
+
+        <androidx.preference.Preference
+            android:key="change_pin"
+            android:title="Change PIN"
+            android:dependency="lock_enabled" />
+
+        <androidx.preference.SwitchPreferenceCompat
+            android:key="biometric_enabled"
+            android:title="Biometric Unlock"
+            android:defaultValue="false"
+            android:dependency="lock_enabled" />
+
+        <androidx.preference.SwitchPreferenceCompat
+            android:key="disguise_enabled"
+            android:title="Disguise Mode"
+            android:summary="Make app icon look like a calculator"
+            android:defaultValue="false" />
+    </androidx.preference.PreferenceCategory>
+
+    <androidx.preference.PreferenceCategory android:title="Profile">
+        <androidx.preference.EditTextPreference
+            android:key="display_name"
+            android:title="Display Name"
+            android:defaultValue="Student"
+            app:useSimpleSummaryProvider="true" />
+    </androidx.preference.PreferenceCategory>
+
+    <androidx.preference.PreferenceCategory android:title="Data">
+        <androidx.preference.Preference
+            android:key="export_data"
+            android:title="Export Data"
+            android:summary="Export all data as JSON" />
+
+        <androidx.preference.Preference
+            android:key="import_data"
+            android:title="Import Data"
+            android:summary="Import data from JSON file" />
+    </androidx.preference.PreferenceCategory>
+</androidx.preference.PreferenceScreen>
