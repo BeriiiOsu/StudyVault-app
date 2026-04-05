@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/white"
+    android:id="@+id/main"
+    tools:context=".view.activity.QuizSetupActivity">
+
+    <com.google.android.material.appbar.AppBarLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@android:color/transparent"
+        app:elevation="0dp">
+
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize"
+            app:title="Quiz Setup"
+            app:titleTextColor="@color/black"
+            app:navigationIcon="@drawable/ic_back"
+            app:navigationIconTint="@color/black" />
+    </com.google.android.material.appbar.AppBarLayout>
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true"
+        android:padding="24dp"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvDeckName"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Deck"
+                android:textColor="@color/black"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:layout_marginBottom="8dp" />
+
+            <TextView
+                android:id="@+id/tvCardCount"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Total Cards: 0"
+                android:textColor="@color/grey"
+                android:textSize="14sp"
+                android:layout_marginBottom="24dp" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Number of Questions"
+                android:layout_marginBottom="24dp">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etQuestionCount"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="number" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/switchShuffle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Shuffle Questions"
+                android:textSize="16sp"
+                android:checked="true"
+                android:layout_marginBottom="16dp"
+                app:useMaterialThemeColors="false"
+                app:thumbTint="@drawable/switch_thumb_tint"
+                app:trackTint="@drawable/switch_track_tint" />
+
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/switchAutoTts"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Auto Text-to-Speech"
+                android:textSize="16sp"
+                android:checked="false"
+                android:layout_marginBottom="16dp"
+                app:useMaterialThemeColors="false"
+                app:thumbTint="@drawable/switch_thumb_tint"
+                app:trackTint="@drawable/switch_track_tint" />
+
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/switchInstantFeedback"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Instant Feedback"
+                android:textSize="16sp"
+                android:checked="true"
+                android:layout_marginBottom="24dp"
+                app:useMaterialThemeColors="false"
+                app:thumbTint="@drawable/switch_thumb_tint"
+                app:trackTint="@drawable/switch_track_tint" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Prompt Type"
+                android:textColor="@color/black"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:layout_marginBottom="8dp" />
+
+            <CheckBox
+                android:id="@+id/cbPromptTerm"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Answer with Term (Ask Definition)"
+                app:buttonTint="@color/black"
+                android:checked="false" />
+
+            <CheckBox
+                android:id="@+id/cbPromptDefinition"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Answer with Definition (Ask Term)"
+                app:buttonTint="@color/black"
+                android:checked="true"
+                android:layout_marginBottom="24dp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Question Format"
+                android:textColor="@color/black"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:layout_marginBottom="8dp" />
+
+            <CheckBox
+                android:id="@+id/cbFormatWritten"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Written"
+                app:buttonTint="@color/black"
+                android:checked="false" />
+
+            <CheckBox
+                android:id="@+id/cbFormatMultipleChoice"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Multiple Choice"
+                app:buttonTint="@color/black"
+                android:checked="true" />
+
+            <CheckBox
+                android:id="@+id/cbFormatTrueFalse"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="True / False"
+                app:buttonTint="@color/black"
+                android:checked="false"
+                android:layout_marginBottom="32dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnStartQuiz"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:backgroundTint="@color/black"
+                android:textColor="@color/white"
+                android:text="Start Quiz"
+                android:padding="16dp"
+                app:cornerRadius="8dp" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

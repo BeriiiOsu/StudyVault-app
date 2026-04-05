@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="red">#FF0000</color>
+    <color name="grey">#009688</color>
+
+    <color name="note_default">#FFFFFFFF</color>
+    <color name="note_red">#FFFFCDD2</color>
+    <color name="note_orange">#FFFFE0B2</color>
+    <color name="note_yellow">#FFFFF9C4</color>
+    <color name="note_green">#FFC8E6C9</color>
+    <color name="note_blue">#FFBBDEFB</color>
+    <color name="note_purple">#FFE1BEE7</color>
+    <color name="note_pink">#FFF8BBD0</color>
+    <color name="quiz_green">#4CAF50</color>
+</resources>

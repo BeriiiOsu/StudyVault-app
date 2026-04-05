@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <EditText
+        android:id="@+id/etNewFolder"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="New folder name"
+        android:textColor="@color/black"
+        android:textColorHint="@color/grey"
+        android:inputType="text"
+        android:visibility="gone" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/recyclerViewFolders"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:maxHeight="300dp" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnNewFolder"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="+ New Folder"
+        android:textColor="@color/black" />
+</LinearLayout>
