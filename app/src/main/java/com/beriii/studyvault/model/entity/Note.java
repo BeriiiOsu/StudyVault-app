@@ -11,6 +11,12 @@ public class Note {
     private boolean isHidden;
     private long createdAt;
     private long updatedAt;
+    private boolean isArchived;
+    private long archivedAt;
+    private boolean isTrashed;
+    private long trashedAt;
+    private boolean hasAttachments;
+    private boolean hasChecklist;
 
     public Note() {
         this.colorKey = "default";
@@ -47,4 +53,22 @@ public class Note {
 
     public long getUpdatedAt() { return updatedAt; }
     public void setUpdatedAt(long updatedAt) { this.updatedAt = updatedAt; }
+
+    public boolean isArchived() { return isArchived; }
+    public void setArchived(boolean archived) { isArchived = archived; }
+
+    public long getArchivedAt() { return archivedAt; }
+    public void setArchivedAt(long archivedAt) { this.archivedAt = archivedAt; }
+
+    public boolean isTrashed() { return isTrashed; }
+    public void setTrashed(boolean trashed) { isTrashed = trashed; }
+
+    public long getTrashedAt() { return trashedAt; }
+    public void setTrashedAt(long trashedAt) { this.trashedAt = trashedAt; }
+
+    public boolean hasAttachments() { return hasAttachments; }
+    public void setHasAttachments(boolean hasAttachments) { this.hasAttachments = hasAttachments; }
+
+    public boolean hasChecklist() { return hasChecklist; }
+    public void setHasChecklist(boolean hasChecklist) { this.hasChecklist = hasChecklist; }
 }

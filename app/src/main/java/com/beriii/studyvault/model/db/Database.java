@@ -6,10 +6,15 @@ import android.content.ContentValues;
 import android.content.Context;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
+import android.util.Log;
 
 import androidx.annotation.Nullable;
 
+import com.beriii.studyvault.model.db.migrations.Migration_4_5;
+
 public class Database extends SQLiteOpenHelper {
+
+    private static final String TAG = "Database";
 
     private static volatile Database INSTANCE;
 
@@ -47,22 +52,16 @@ public class Database extends SQLiteOpenHelper {
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_NOTES_FTS);
-        db.execSQL("DROP TRIGGER IF EXISTS notes_ai");
-        db.execSQL("DROP TRIGGER IF EXISTS notes_ad");
-        db.execSQL("DROP TRIGGER IF EXISTS notes_au");
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_POMODORO);
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_EXAMS);
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_NOTE_TAGS);
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_NOTES);
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_FOLDERS);
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_TAGS);
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_FLASHCARDS);
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_DECKS);
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_QUIZ_RESULTS);
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_USER_PROGRESS);
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_ACHIEVEMENTS);
-        onCreate(db);
+        Log.i(TAG, "onUpgrade: " + oldVersion + " → " + newVersion);
+        try {
+            if (oldVersion < 5) {
+                Migration_4_5.apply(db);
+            }
+            SchemaValidator.validateV5(db);
+        } catch (Exception e) {
+            Log.e(TAG, "Migration failed", e);
+            throw new RuntimeException("Database migration failed: " + e.getMessage(), e);
+        }
     }
 
     // Table creation
@@ -99,10 +98,33 @@ public class Database extends SQLiteOpenHelper {
                 + COL_NOTE_HIDDEN + " INTEGER NOT NULL DEFAULT 0, "
                 + COL_NOTE_CREATED + " INTEGER NOT NULL, "
                 + COL_NOTE_UPDATED + " INTEGER NOT NULL, "
+                + COL_NOTE_ARCHIVED + " INTEGER NOT NULL DEFAULT 0, "
+                + COL_NOTE_ARCHIVED_AT + " INTEGER NOT NULL DEFAULT 0, "
+                + COL_NOTE_TRASHED + " INTEGER NOT NULL DEFAULT 0, "
+                + COL_NOTE_TRASHED_AT + " INTEGER NOT NULL DEFAULT 0, "
+                + COL_NOTE_HAS_ATTACHMENTS + " INTEGER NOT NULL DEFAULT 0, "
+                + COL_NOTE_HAS_CHECKLIST + " INTEGER NOT NULL DEFAULT 0, "
                 + "FOREIGN KEY(" + COL_NOTE_FOLDER_ID + ") REFERENCES " + TABLE_FOLDERS + "(" + COL_FOLDER_ID + ") ON DELETE SET NULL"
                 + ");");
 
-        // Note-Tag cross ref
+        // Note Attachments
+        db.execSQL("CREATE TABLE " + TABLE_NOTE_ATTACHMENTS + " ("
+                + COL_AT_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + COL_AT_NOTE_ID + " INTEGER NOT NULL, "
+                + COL_AT_TYPE + " TEXT NOT NULL, "
+                + COL_AT_FILE_PATH + " TEXT NOT NULL, "
+                + COL_AT_MIME_TYPE + " TEXT, "
+                + COL_AT_FILE_SIZE + " INTEGER NOT NULL DEFAULT 0, "
+                + COL_AT_DURATION_MS + " INTEGER NOT NULL DEFAULT 0, "
+                + COL_AT_WIDTH + " INTEGER NOT NULL DEFAULT 0, "
+                + COL_AT_HEIGHT + " INTEGER NOT NULL DEFAULT 0, "
+                + COL_AT_THUMBNAIL_PATH + " TEXT, "
+                + COL_AT_SORT_ORDER + " INTEGER NOT NULL DEFAULT 0, "
+                + COL_AT_CREATED + " INTEGER NOT NULL, "
+                + "FOREIGN KEY(" + COL_AT_NOTE_ID + ") REFERENCES " + TABLE_NOTES + "(" + COL_NOTE_ID + ") ON DELETE CASCADE"
+                + ");");
+
+        // Note-Tag
         db.execSQL("CREATE TABLE " + TABLE_NOTE_TAGS + " ("
                 + COL_NT_NOTE_ID + " INTEGER NOT NULL, "
                 + COL_NT_TAG_ID + " INTEGER NOT NULL, "
@@ -212,15 +234,17 @@ public class Database extends SQLiteOpenHelper {
     }
 
     private void createIndexes(SQLiteDatabase db) {
-        db.execSQL("CREATE INDEX idx_notes_folder  ON " + TABLE_NOTES + "(" + COL_NOTE_FOLDER_ID + ");");
-        db.execSQL("CREATE INDEX idx_notes_pinned  ON " + TABLE_NOTES + "(" + COL_NOTE_PINNED + ");");
-        db.execSQL("CREATE INDEX idx_notes_hidden  ON " + TABLE_NOTES + "(" + COL_NOTE_HIDDEN + ");");
-        db.execSQL("CREATE INDEX idx_cards_deck    ON " + TABLE_FLASHCARDS + "(" + COL_CARD_DECK_ID + ");");
-        db.execSQL("CREATE INDEX idx_cards_review  ON " + TABLE_FLASHCARDS + "(" + COL_CARD_NEXT_REVIEW + ");");
-        db.execSQL("CREATE INDEX idx_quiz_deck     ON " + TABLE_QUIZ_RESULTS + "(" + COL_QUIZ_DECK_ID + ");");
+        db.execSQL("CREATE INDEX idx_notes_folder    ON " + TABLE_NOTES + "(" + COL_NOTE_FOLDER_ID + ");");
+        db.execSQL("CREATE INDEX idx_notes_pinned    ON " + TABLE_NOTES + "(" + COL_NOTE_PINNED + ");");
+        db.execSQL("CREATE INDEX idx_notes_hidden    ON " + TABLE_NOTES + "(" + COL_NOTE_HIDDEN + ");");
+        db.execSQL("CREATE INDEX idx_notes_archived  ON " + TABLE_NOTES + "(" + COL_NOTE_ARCHIVED + ");");
+        db.execSQL("CREATE INDEX idx_notes_trashed   ON " + TABLE_NOTES + "(" + COL_NOTE_TRASHED + ");");
+        db.execSQL("CREATE INDEX idx_attachments_note ON " + TABLE_NOTE_ATTACHMENTS + "(" + COL_AT_NOTE_ID + ");");
+        db.execSQL("CREATE INDEX idx_cards_deck      ON " + TABLE_FLASHCARDS + "(" + COL_CARD_DECK_ID + ");");
+        db.execSQL("CREATE INDEX idx_cards_review    ON " + TABLE_FLASHCARDS + "(" + COL_CARD_NEXT_REVIEW + ");");
+        db.execSQL("CREATE INDEX idx_quiz_deck       ON " + TABLE_QUIZ_RESULTS + "(" + COL_QUIZ_DECK_ID + ");");
     }
 
-    // ── Seeding ────────────────────────────────────────────────────────────────
 
     private void seedUserProgress(SQLiteDatabase db) {
         ContentValues cv = new ContentValues();
@@ -308,8 +332,14 @@ public class Database extends SQLiteOpenHelper {
         ins(db, "night_owl",          "Night Owl",            "Study after 11 PM",                               "ic_streak_fire", 25);
         ins(db, "weekend_warrior",    "Weekend Warrior",      "Study on a Saturday or Sunday",                   "ic_streak_fire", 15);
         ins(db, "data_exported",      "Data Guardian",        "Export your data for the first time",             "ic_note",        10);
+
+        // ── v5: NOTE ENHANCEMENTS (4) ─────────────────────────────────────────
+        ins(db, "first_archive",      "Archivist",            "Archive your first note",                         "ic_note",        10);
+        ins(db, "bulk_master",        "Multi-tasker",         "Perform a bulk action on 5+ notes at once",       "ic_note",        15);
+        ins(db, "first_attachment",   "Show & Tell",          "Add your first image, voice note, or drawing",    "ic_camera",      15);
+        ins(db, "first_checklist",    "Checklist Champion",   "Create your first note with checkboxes",          "ic_note",        10);
         // ─────────────────────────────────────────────────────────────────────
-        // Total: 7+3+6+10+7+1+8+7+4 = 53 achievements
+        // Total: 7+3+6+10+7+1+8+7+4+4 = 57 achievements
     }
 
     private void ins(SQLiteDatabase db, String key, String name, String desc, String icon, int xp) {

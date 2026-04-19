@@ -5,6 +5,7 @@ import static com.beriii.studyvault.utils.DataConstants.AUTH_SETUP_PIN;
 import static com.beriii.studyvault.utils.DataConstants.EXTRA_AUTH_PURPOSE;
 
 import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
 import android.media.RingtoneManager;
 import android.net.Uri;
@@ -28,6 +29,8 @@ import com.beriii.studyvault.R;
 import com.beriii.studyvault.controller.AuthenticationController;
 import com.beriii.studyvault.controller.SettingsController;
 import com.beriii.studyvault.utils.AiService;
+import com.beriii.studyvault.utils.AppExecutors;
+import com.beriii.studyvault.utils.JsonExporter;
 import com.beriii.studyvault.utils.PrefManager;
 import com.beriii.studyvault.utils.ThemeManager;
 import com.beriii.studyvault.view.activity.AuthenticationActivity;
@@ -245,11 +248,7 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Settin
         Preference exportPref = findPreference("export_data");
         if (exportPref != null) {
             exportPref.setOnPreferenceClickListener(pref -> {
-                Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
-                intent.addCategory(Intent.CATEGORY_OPENABLE);
-                intent.setType("application/json");
-                intent.putExtra(Intent.EXTRA_TITLE, "studyvault_backup.json");
-                exportLauncher.launch(intent);
+                confirmExportSizeThenLaunch();
                 return true;
             });
         }
@@ -260,7 +259,9 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Settin
             importPref.setOnPreferenceClickListener(pref -> {
                 Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
-                intent.setType("application/json");
+                intent.setType("*/*");
+                intent.putExtra(Intent.EXTRA_MIME_TYPES,
+                        new String[]{"application/zip", "application/json", "text/plain"});
                 importLauncher.launch(intent);
                 return true;
             });
@@ -294,6 +295,48 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Settin
                 return true;
             });
         }
+    }
+
+    private static final long EXPORT_WARN_BYTES = 50L * 1024 * 1024;
+
+    private void confirmExportSizeThenLaunch() {
+        Context ctx = requireContext();
+        AppExecutors.getInstance().diskIO().execute(() -> {
+            long estimated = JsonExporter.estimateSize(ctx);
+            AppExecutors.getInstance().mainThread().execute(() -> {
+                if (!isAdded()) return;
+                if (estimated > EXPORT_WARN_BYTES) {
+                    String human = humanReadableSize(estimated);
+                    new MaterialAlertDialogBuilder(ctx)
+                            .setTitle("Large backup")
+                            .setMessage("This backup will be about " + human +
+                                    " in size because of your images, audio, and drawings. Continue?")
+                            .setPositiveButton("Continue", (d, w) -> launchExportChooser())
+                            .setNegativeButton("Cancel", null)
+                            .show();
+                } else {
+                    launchExportChooser();
+                }
+            });
+        });
+    }
+
+    private void launchExportChooser() {
+        Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("application/zip");
+        intent.putExtra(Intent.EXTRA_TITLE, "studyvault_backup.zip");
+        exportLauncher.launch(intent);
+    }
+
+    private static String humanReadableSize(long bytes) {
+        if (bytes < 1024) return bytes + " B";
+        double kb = bytes / 1024.0;
+        if (kb < 1024) return String.format(java.util.Locale.US, "%.1f KB", kb);
+        double mb = kb / 1024.0;
+        if (mb < 1024) return String.format(java.util.Locale.US, "%.1f MB", mb);
+        double gb = mb / 1024.0;
+        return String.format(java.util.Locale.US, "%.1f GB", gb);
     }
 
     private void loadDynamicAiModels() {
