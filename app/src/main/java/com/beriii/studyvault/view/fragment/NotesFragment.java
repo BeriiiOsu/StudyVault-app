@@ -7,6 +7,7 @@ import static com.beriii.studyvault.utils.DataConstants.EXTRA_NOTE_ID;
 import android.content.Intent;
 import android.os.Bundle;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.SearchView;
@@ -37,12 +38,14 @@ import com.beriii.studyvault.view.activity.HiddenNotesActivity;
 import com.beriii.studyvault.view.activity.NoteEditorActivity;
 import com.beriii.studyvault.view.activity.SettingsActivity;
 import com.beriii.studyvault.view.adapter.NoteAdapter;
+import com.beriii.studyvault.view.selection.NoteSelectionTracker;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
@@ -56,6 +59,11 @@ public class NotesFragment extends Fragment implements NoteController.NoteView, 
     private ChipGroup chipGroupFolders;
     private long selectedFolderId = -1;
     private List<Folder> currentFolders = new java.util.ArrayList<>();
+
+    private NoteSelectionTracker selectionTracker;
+    private MaterialToolbar toolbar;
+    private MaterialToolbar toolbarSelection;
+    private OnBackPressedCallback selectionBackCallback;
 
     public NotesFragment() {
     }
@@ -82,12 +90,26 @@ public class NotesFragment extends Fragment implements NoteController.NoteView, 
 
         adapter.setOnLongClickListener(this::showNoteOptionsDialog);
 
+        selectionTracker = new NoteSelectionTracker();
+        selectionTracker.setListener(count -> {
+            if (count == 0) {
+                exitSelectionMode();
+            } else {
+                toolbarSelection.setTitle(count + " selected");
+            }
+        });
+        adapter.setSelectionTracker(selectionTracker, this::enterSelectionMode);
+
         recyclerView.setLayoutManager(new StaggeredGridLayoutManager(2, StaggeredGridLayoutManager.VERTICAL));
         recyclerView.setAdapter(adapter);
 
-        // Swipe to delete
         new ItemTouchHelper(new ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT | ItemTouchHelper.RIGHT) {
             @Override public boolean onMove(@NonNull RecyclerView rv, @NonNull RecyclerView.ViewHolder vh, @NonNull RecyclerView.ViewHolder target) { return false; }
+            @Override
+            public int getSwipeDirs(@NonNull RecyclerView rv, @NonNull RecyclerView.ViewHolder vh) {
+                if (selectionTracker != null && !selectionTracker.isEmpty()) return 0;
+                return super.getSwipeDirs(rv, vh);
+            }
             @Override
             public void onSwiped(@NonNull RecyclerView.ViewHolder viewHolder, int direction) {
                 int position = viewHolder.getAdapterPosition();
@@ -109,17 +131,27 @@ public class NotesFragment extends Fragment implements NoteController.NoteView, 
             }
         }).attachToRecyclerView(recyclerView);
 
-        MaterialToolbar toolbar = view.findViewById(R.id.toolbar);
+        toolbar = view.findViewById(R.id.toolbar);
+        toolbarSelection = view.findViewById(R.id.toolbarSelection);
+        toolbarSelection.setNavigationOnClickListener(v -> exitSelectionMode());
+        toolbarSelection.setOnMenuItemClickListener(this::onSelectionMenuClick);
         toolbar.setOnMenuItemClickListener(item -> {
             int id = item.getItemId();
             if (id == R.id.action_search) {
-                // Handled by SearchView below
                 return true;
             } else if (id == R.id.action_sort) {
                 showSortDialog();
                 return true;
             } else if (id == R.id.action_hidden) {
                 openHiddenNotes();
+                return true;
+            } else if (id == R.id.action_archive) {
+                startActivity(new Intent(requireContext(),
+                        com.beriii.studyvault.view.activity.ArchiveNotesActivity.class));
+                return true;
+            } else if (id == R.id.action_trash) {
+                startActivity(new Intent(requireContext(),
+                        com.beriii.studyvault.view.activity.TrashNotesActivity.class));
                 return true;
             } else if (id == R.id.action_settings) {
                 startActivity(new Intent(requireContext(), SettingsActivity.class));
@@ -307,7 +339,6 @@ public class NotesFragment extends Fragment implements NoteController.NoteView, 
             chipGroupFolders.addView(chip);
         }
 
-        // Add new folder chip
         Chip addChip = new Chip(requireContext());
         addChip.setText("+ Folder");
         addChip.setCheckable(false);
@@ -376,8 +407,114 @@ public class NotesFragment extends Fragment implements NoteController.NoteView, 
     public void onNoteDeleted() { refreshNotes();}
 
     @Override
+    public void onBulkActionComplete(int affected) {
+        int beforeCount = selectionTracker != null ? selectionTracker.count() : 0;
+        exitSelectionMode();
+        refreshNotes();
+        int count = affected > 0 ? affected : beforeCount;
+        if (count > 0) {
+            Toast.makeText(requireContext(), count + " note" + (count == 1 ? "" : "s") + " updated",
+                    Toast.LENGTH_SHORT).show();
+            GameEngine.onBulkAction(getActivity(), count);
+        }
+    }
+
+    private void enterSelectionMode() {
+        if (toolbarSelection.getVisibility() == View.VISIBLE) return;
+        toolbar.setVisibility(View.GONE);
+        toolbarSelection.setVisibility(View.VISIBLE);
+        toolbarSelection.setTitle(selectionTracker.count() + " selected");
+        if (selectionBackCallback == null) {
+            selectionBackCallback = new OnBackPressedCallback(true) {
+                @Override public void handleOnBackPressed() { exitSelectionMode(); }
+            };
+            requireActivity().getOnBackPressedDispatcher().addCallback(
+                    getViewLifecycleOwner(), selectionBackCallback);
+        } else {
+            selectionBackCallback.setEnabled(true);
+        }
+    }
+
+    private void exitSelectionMode() {
+        if (selectionTracker != null) selectionTracker.clear();
+        if (toolbarSelection != null) toolbarSelection.setVisibility(View.GONE);
+        if (toolbar != null) toolbar.setVisibility(View.VISIBLE);
+        if (adapter != null) adapter.refreshSelection();
+        if (selectionBackCallback != null) selectionBackCallback.setEnabled(false);
+    }
+
+    private boolean onSelectionMenuClick(MenuItem item) {
+        if (selectionTracker == null || selectionTracker.isEmpty()) return false;
+        List<Long> ids = selectionTracker.snapshotList();
+        int id = item.getItemId();
+        if (id == R.id.action_sel_pin) {
+            boolean anyUnpinned = anyMatch(ids, n -> !n.isPinned());
+            noteController.bulkTogglePin(ids, anyUnpinned);
+            return true;
+        } else if (id == R.id.action_sel_color) {
+            showBulkColorPicker(ids);
+            return true;
+        } else if (id == R.id.action_sel_archive) {
+            noteController.bulkToggleArchive(ids, true);
+            return true;
+        } else if (id == R.id.action_sel_trash) {
+            noteController.bulkMoveToTrash(ids);
+            return true;
+        } else if (id == R.id.action_sel_hide) {
+            GameEngine.onNoteHidden(getActivity());
+            noteController.bulkToggleHidden(ids, true);
+            return true;
+        } else if (id == R.id.action_sel_folder) {
+            showBulkFolderPicker(ids);
+            return true;
+        } else if (id == R.id.action_sel_select_all) {
+            for (Note n : adapter.getNotes()) selectionTracker.add(n.getId());
+            adapter.refreshSelection();
+            return true;
+        }
+        return false;
+    }
+
+    private interface NotePredicate { boolean test(Note n); }
+    private boolean anyMatch(List<Long> ids, NotePredicate p) {
+        for (Note n : adapter.getNotes()) {
+            if (ids.contains(n.getId()) && p.test(n)) return true;
+        }
+        return false;
+    }
+
+    private void showBulkColorPicker(List<Long> ids) {
+        String[] labels = {"Default", "Red", "Orange", "Yellow", "Green", "Blue", "Purple", "Pink"};
+        String[] keys   = {"default", "red", "orange", "yellow", "green", "blue", "purple", "pink"};
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle("Change Color")
+                .setItems(labels, (d, which) -> noteController.bulkSetColor(ids, keys[which]))
+                .show();
+    }
+
+    private void showBulkFolderPicker(List<Long> ids) {
+        List<String> labels = new ArrayList<>();
+        List<Long> folderIds = new ArrayList<>();
+        labels.add("No Folder");
+        folderIds.add(-1L);
+        for (Folder f : currentFolders) {
+            labels.add(f.getName());
+            folderIds.add(f.getId());
+        }
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle("Move to Folder")
+                .setItems(labels.toArray(new String[0]), (d, which) ->
+                        noteController.bulkMoveToFolder(ids, folderIds.get(which)))
+                .show();
+    }
+
+    @Override
     public void onDestroyView() {
         super.onDestroyView();
+        if (selectionBackCallback != null) {
+            selectionBackCallback.remove();
+            selectionBackCallback = null;
+        }
         noteController.detachView();
         folderController.detachView();
     }

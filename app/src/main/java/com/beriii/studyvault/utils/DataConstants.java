@@ -37,7 +37,10 @@ public class DataConstants {
 
     // Database
     public static final String DATABASE_NAME = "studyvault.db";
-    public static final int DATABASE_VERSION = 4;
+    public static final int DATABASE_VERSION = 5;
+
+    // Trash auto-purge cutoff (30 days in milliseconds)
+    public static final long TRASH_RETENTION_MS = 30L * 24L * 60L * 60L * 1000L;
 
     // Folder Table
     public static final String TABLE_FOLDERS = "folders";
@@ -67,9 +70,39 @@ public class DataConstants {
     public static final String COL_NOTE_HIDDEN = "is_hidden";
     public static final String COL_NOTE_CREATED = "created_at";
     public static final String COL_NOTE_UPDATED = "updated_at";
+    // v5 additions
+    public static final String COL_NOTE_ARCHIVED = "is_archived";
+    public static final String COL_NOTE_ARCHIVED_AT = "archived_at";
+    public static final String COL_NOTE_TRASHED = "is_trashed";
+    public static final String COL_NOTE_TRASHED_AT = "trashed_at";
+    public static final String COL_NOTE_HAS_ATTACHMENTS = "has_attachments";
+    public static final String COL_NOTE_HAS_CHECKLIST = "has_checklist";
 
     // Notes FTS table
     public static final String TABLE_NOTES_FTS = "notes_fts";
+
+    // Note Attachments table (v5)
+    public static final String TABLE_NOTE_ATTACHMENTS = "note_attachments";
+    public static final String COL_AT_ID = "attachment_id";
+    public static final String COL_AT_NOTE_ID = "note_id";
+    public static final String COL_AT_TYPE = "type";
+    public static final String COL_AT_FILE_PATH = "file_path";
+    public static final String COL_AT_MIME_TYPE = "mime_type";
+    public static final String COL_AT_FILE_SIZE = "file_size";
+    public static final String COL_AT_DURATION_MS = "duration_ms";
+    public static final String COL_AT_WIDTH = "width";
+    public static final String COL_AT_HEIGHT = "height";
+    public static final String COL_AT_THUMBNAIL_PATH = "thumbnail_path";
+    public static final String COL_AT_SORT_ORDER = "sort_order";
+    public static final String COL_AT_CREATED = "created_at";
+
+    // Attachment type values
+    public static final String ATTACHMENT_TYPE_IMAGE = "image";
+    public static final String ATTACHMENT_TYPE_AUDIO = "audio";
+    public static final String ATTACHMENT_TYPE_DRAWING = "drawing";
+
+    // Auth purpose for trash deletion
+    public static final String AUTH_TRASH_NOTES = "TRASH_NOTES";
 
     // Note-Tag cross reference
     public static final String TABLE_NOTE_TAGS = "note_tag_cross_ref";

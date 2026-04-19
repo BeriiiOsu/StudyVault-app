@@ -23,7 +23,26 @@
         android:title="Convert to Flashcards"
         app:showAsAction="never" />
     <item
-        android:id="@+id/action_delete"
-        android:title="Delete"
+        android:id="@+id/action_archive"
+        android:title="Archive"
         app:showAsAction="never" />
+    <item
+        android:id="@+id/action_unarchive"
+        android:title="Unarchive"
+        app:showAsAction="never"
+        android:visible="false" />
+    <item
+        android:id="@+id/action_restore"
+        android:title="Restore from Trash"
+        app:showAsAction="never"
+        android:visible="false" />
+    <item
+        android:id="@+id/action_delete"
+        android:title="Move to Trash"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_delete_forever"
+        android:title="Delete forever"
+        app:showAsAction="never"
+        android:visible="false" />
 </menu>

@@ -21,6 +21,10 @@ public class GameEngine {
     public static final int XP_NOTE_PINNED = 2;
     public static final int XP_NOTE_HIDDEN = 2;
     public static final int XP_FOLDER = 2;
+    public static final int XP_NOTE_ARCHIVED = 3;
+    public static final int XP_BULK_ACTION = 4;
+    public static final int XP_FIRST_ATTACHMENT = 5;
+    public static final int XP_FIRST_CHECKLIST = 3;
     public static final int XP_QUIZ = 10;
     public static final int XP_QUIZ_PERFECT = 25;
     public static final int XP_QUIZ_HIGH = 5;
@@ -67,6 +71,36 @@ public class GameEngine {
         AppExecutors.getInstance().diskIO().execute(() -> {
             UserProgress up = ud(ctx).addXp(XP_FOLDER);
             tryUnlock(ctx, ad(ctx), up, "note_with_folder");
+        });
+    }
+
+    public static void onNoteArchived(Context ctx) {
+        AppExecutors.getInstance().diskIO().execute(() -> {
+            UserProgress up = ud(ctx).addXp(XP_NOTE_ARCHIVED);
+            tryUnlock(ctx, ad(ctx), up, "first_archive");
+        });
+    }
+    public static void onNoteTrashed(Context ctx) {
+    }
+
+    public static void onBulkAction(Context ctx, int count) {
+        AppExecutors.getInstance().diskIO().execute(() -> {
+            UserProgress up = ud(ctx).addXp(XP_BULK_ACTION);
+            if (count >= 5) tryUnlock(ctx, ad(ctx), up, "bulk_master");
+        });
+    }
+
+    public static void onFirstMediaAttachment(Context ctx) {
+        AppExecutors.getInstance().diskIO().execute(() -> {
+            UserProgress up = ud(ctx).addXp(XP_FIRST_ATTACHMENT);
+            tryUnlock(ctx, ad(ctx), up, "first_attachment");
+        });
+    }
+
+    public static void onFirstChecklist(Context ctx) {
+        AppExecutors.getInstance().diskIO().execute(() -> {
+            UserProgress up = ud(ctx).addXp(XP_FIRST_CHECKLIST);
+            tryUnlock(ctx, ad(ctx), up, "first_checklist");
         });
     }
 
