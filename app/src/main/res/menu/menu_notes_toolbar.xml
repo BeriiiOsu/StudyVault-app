@@ -16,6 +16,14 @@
         android:title="Hidden Notes"
         app:showAsAction="never" />
     <item
+        android:id="@+id/action_archive"
+        android:title="Archive"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_trash"
+        android:title="Trash"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/action_settings"
         android:icon="@drawable/ic_settings"
         android:title="Settings"

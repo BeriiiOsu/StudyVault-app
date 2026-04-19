@@ -14,8 +14,7 @@ import com.beriii.studyvault.R;
 import com.beriii.studyvault.model.entity.Note;
 import com.beriii.studyvault.utils.DateUtils;
 import com.beriii.studyvault.utils.NoteColorHelper;
-import com.beriii.studyvault.utils.PrefManager;
-import com.beriii.studyvault.utils.ThemeManager;
+import com.beriii.studyvault.view.selection.NoteSelectionTracker;
 import com.google.android.material.card.MaterialCardView;
 
 import java.util.ArrayList;
@@ -27,6 +26,8 @@ public class NoteAdapter extends RecyclerView.Adapter<NoteAdapter.NoteViewHolder
     private List<Note> notes = new ArrayList<>();
     private final OnNoteClickListener clickListener;
     private OnNoteLongClickListener longClickListener;
+    private NoteSelectionTracker tracker;
+    private OnSelectionModeEnterListener enterListener;
 
     public interface OnNoteClickListener {
         void onNoteClick(Note note);
@@ -36,6 +37,10 @@ public class NoteAdapter extends RecyclerView.Adapter<NoteAdapter.NoteViewHolder
         void onNoteLongClick(Note note);
     }
 
+    public interface OnSelectionModeEnterListener {
+        void onSelectionModeEntered();
+    }
+
     public NoteAdapter(Context context, OnNoteClickListener listener) {
         this.context = context;
         this.clickListener = listener;
@@ -43,6 +48,16 @@ public class NoteAdapter extends RecyclerView.Adapter<NoteAdapter.NoteViewHolder
 
     public void setOnLongClickListener(OnNoteLongClickListener listener) {
         this.longClickListener = listener;
+    }
+
+    public void setSelectionTracker(NoteSelectionTracker tracker,
+                                    OnSelectionModeEnterListener enterListener) {
+        this.tracker = tracker;
+        this.enterListener = enterListener;
+    }
+
+    public void refreshSelection() {
+        notifyDataSetChanged();
     }
 
     public void setNotes(List<Note> notes) {
@@ -65,7 +80,9 @@ public class NoteAdapter extends RecyclerView.Adapter<NoteAdapter.NoteViewHolder
     @Override
     public NoteViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         View view = LayoutInflater.from(context).inflate(R.layout.item_note_card, parent, false);
-        return new NoteViewHolder(view);
+        NoteViewHolder holder = new NoteViewHolder(view);
+        holder.cardView.setCheckable(true);
+        return holder;
     }
 
     @Override
@@ -81,8 +98,28 @@ public class NoteAdapter extends RecyclerView.Adapter<NoteAdapter.NoteViewHolder
         int color = NoteColorHelper.resolveNoteColor(context, note.getColorKey());
         holder.cardView.setCardBackgroundColor(color);
 
-        holder.itemView.setOnClickListener(v -> clickListener.onNoteClick(note));
+        boolean selected = tracker != null && tracker.contains(note.getId());
+        holder.cardView.setChecked(selected);
+        holder.cardView.setStrokeWidth(selected ? 3 : 1);
+
+        holder.itemView.setOnClickListener(v -> {
+            if (tracker != null && !tracker.isEmpty()) {
+                int pos = holder.getAdapterPosition();
+                tracker.toggle(note.getId());
+                if (pos != RecyclerView.NO_POSITION) notifyItemChanged(pos);
+            } else {
+                clickListener.onNoteClick(note);
+            }
+        });
         holder.itemView.setOnLongClickListener(v -> {
+            if (tracker != null) {
+                boolean wasEmpty = tracker.isEmpty();
+                int pos = holder.getAdapterPosition();
+                tracker.add(note.getId());
+                if (pos != RecyclerView.NO_POSITION) notifyItemChanged(pos);
+                if (wasEmpty && enterListener != null) enterListener.onSelectionModeEntered();
+                return true;
+            }
             if (longClickListener != null) {
                 longClickListener.onNoteLongClick(note);
                 return true;
@@ -111,4 +148,3 @@ public class NoteAdapter extends RecyclerView.Adapter<NoteAdapter.NoteViewHolder
         }
     }
 }
-

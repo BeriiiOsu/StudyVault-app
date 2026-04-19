@@ -74,6 +74,7 @@ public class MainActivity extends AppCompatActivity {
         SetupBottomNav();
         SetupFAB();
         requestAppPermissions();
+        com.beriii.studyvault.work.TrashAutoPurgeWorker.schedule(getApplicationContext());
     }
 
     private void requestAppPermissions() {

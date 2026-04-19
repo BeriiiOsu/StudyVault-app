@@ -12,7 +12,9 @@
 
 <br/>
 
-StudyVault combines powerful rich-text note-taking, AI-assisted study tools, gamification, and robust privacy features into a single, offline-first experience. Whether you need to extract text from a physical document, drill flashcards using spaced repetition, or hide sensitive personal journals behind a biometric lock, StudyVault has you covered.
+StudyVault combines powerful rich-text note-taking, multimedia attachments, AI-assisted study tools, gamification, and robust privacy features into a single, offline-first experience. Capture ideas with images, camera photos, freehand drawings, voice recordings, and interactive checklists — then organize them with multi-select bulk actions, a permanent **Archive**, and a 30-day auto-purging **Trash**. Need to extract text from a physical document, drill flashcards using spaced repetition, or hide sensitive personal journals behind a biometric lock? StudyVault has you covered.
+
+> **v2.0 is here!** Biggest update since launch — see [RELEASE_NOTES.md](RELEASE_NOTES.md) for the full rundown.
 
 </div>
 
@@ -22,9 +24,16 @@ StudyVault combines powerful rich-text note-taking, AI-assisted study tools, gam
 
 ### 📝 Smart Note-Taking
 * **Rich Text Editor:** Format your thoughts with bold, italics, strikethrough, underline, and bulleted lists.
+* **Interactive Checklists:** Insert real tap-to-toggle checkboxes directly in the body. Check/uncheck state persists across save, reopen, export, and import.
+* **Multimedia Attachments:** Attach **images** (gallery), **photos** (camera), **freehand drawings**, and **voice recordings** (M4A/AAC) to any note. Tap image/drawing thumbnails for a fullscreen preview; audio plays inline.
+* **Freehand Drawing Canvas:** Sketch diagrams or annotations with a built-in drawing tool — 5 colors, 3 stroke sizes, undo/redo, and clear.
 * **Organization:** Group notes into folders, change note colors for visual grouping, and pin important notes to the top.
 * **Sorting Options:** Sort your library by Title, Date Created, or Last Modified.
-* **Hidden Notes:** Move sensitive notes to a secure, hidden folder.
+* **Multi-Select with Bulk Actions:** Long-press any note to enter selection mode, then **pin/unpin**, **change color**, **hide/unhide**, **archive**, **move to trash**, or **move to folder** — all in one shot, all wrapped in a single DB transaction.
+* **Two-Tier Cleanup:**
+    * **Hidden Notes** — Move sensitive notes to a biometric-locked private folder.
+    * **Archive** — Permanent manual storage for notes you want out of the main list but not deleted.
+    * **Trash** — Deleted notes land here for 30 days, then auto-purge via a background worker. Restore anytime before then.
 
 ### 🧠 AI-Powered Learning (Google Gemini Integration)
 * **Document Scanning:** Extract text directly from Camera scans or uploaded DOCX/PDF files.
@@ -51,12 +60,13 @@ StudyVault combines powerful rich-text note-taking, AI-assisted study tools, gam
 * **Profile System:** Customize your display name.
 * **Leveling & XP:** Earn XP by creating notes, finishing Pomodoro sessions, and completing quizzes.
 * **Streaks:** Build a daily study habit and track your active streak.
-* **Achievements:** Unlock milestone achievements (e.g., *First Step, Organizer, Card Starter*) to stay motivated.
+* **Achievements:** Unlock milestone achievements (e.g., *First Step, Organizer, Card Starter, Archivist, Multi-tasker, Show & Tell, Checklist Champion*) to stay motivated.
 
 ### ⚙️ App Customization & Data Control
 * **Themes:** Full Light and Dark mode support.
 * **Typography:** Change the global app font style (Sans-serif, Serif, Monospace).
-* **Data Portability:** Export and Import your entire database locally via JSON backup files.
+* **Data Portability (v2 ZIP Format):** Export and import your entire database — including all attachment binaries (images, audio, drawings) — via a portable `.zip` backup. Old v1 `.json` backups still import for backward compatibility. Exports over 50 MB prompt a size confirmation.
+* **Safe Upgrades:** Non-destructive schema migration with post-migration validation — your existing notes, folders, decks, and achievements survive every update.
 
 ---
 
@@ -74,7 +84,12 @@ StudyVault combines powerful rich-text note-taking, AI-assisted study tools, gam
 
 * **Language:** Java, Android SDK
 * **Architecture:** MVC
-* **Database:** SQLite
+* **Database:** SQLite (with non-destructive `ALTER TABLE` migration dispatcher + post-migration schema validator)
+* **Background Work:** `androidx.work` (`WorkManager`) for the 30-day trash auto-purge worker
+* **Storage:** Internal app storage for all attachments (`filesDir/attachments/{images,audio,drawings,thumbs}`) — no external storage permission required
+* **Camera / Media:** `FileProvider` for camera capture URIs, `ActivityResultContracts.PickVisualMedia` for gallery (permissionless Photo Picker on Android 13+), `MediaRecorder` for voice recording (M4A/AAC)
+* **Rich Text:** Custom `DynamicDrawableSpan`-based `CheckboxSpan` with HTML round-trip via a custom `Html.TagHandler`
+* **Drawing:** Custom `View` with `Path`/`Canvas`, software-rendered layer for reliability across GPUs
 * **AI Integration:** Google Gemini API (`generativelanguage.googleapis.com/v1beta`)
 * **UI Components:** Material Design 3, `NestedScrolling`, `PreferenceFragmentCompat`
 
@@ -84,8 +99,10 @@ StudyVault combines powerful rich-text note-taking, AI-assisted study tools, gam
 
 ### Prerequisites
 * Android Studio (Latest Version)
-* Android device or emulator running API Level 24+
+* Android device or emulator running **API Level 24+** (Android 7.0 Nougat or higher)
 * *(Optional)* A free Google Gemini API Key for AI features.
+* *(Optional, for voice notes)* Device microphone — permission requested at runtime on first use.
+* *(Optional, for camera photos)* Device camera — permission requested at runtime on first use.
 
 ### Installation
 
