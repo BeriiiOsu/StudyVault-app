@@ -2,6 +2,7 @@ package com.beriii.studyvault.view.activity;
 
 import static com.beriii.studyvault.utils.DataConstants.AUTO_SAVE_DELAY_MS;
 import static com.beriii.studyvault.utils.DataConstants.EXTRA_NOTE_ID;
+import static com.beriii.studyvault.utils.DataConstants.EXTRA_PRESELECTED_FOLDER_ID;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
@@ -126,6 +127,12 @@ public class NoteEditorActivity extends AppCompatActivity
             noteController.loadNote(noteId);
         } else {
             currentNote = new Note();
+            // Auto-assign to the folder that was active when the user tapped the FAB,
+            // so new notes created from within a folder filter land in that folder.
+            long preselectedFolderId = getIntent().getLongExtra(EXTRA_PRESELECTED_FOLDER_ID, -1L);
+            if (preselectedFolderId > 0) {
+                currentNote.setFolderId(preselectedFolderId);
+            }
             tvLastEdited.setText("New note");
             if (getIntent().hasExtra("AI_CONTENT")) {
                 String aiTitle = getIntent().getStringExtra("AI_TITLE");

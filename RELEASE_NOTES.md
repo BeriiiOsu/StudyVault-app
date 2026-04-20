@@ -1,3 +1,18 @@
+# 📚🔒 StudyVault v2.0.1 — Patch
+
+> Small follow-up patch addressing two issues reported against v2.0.
+
+## 🩹 Patch Notes (v2.0.1)
+
+### 🐛 Bug fixes
+- 🎨 **Multi-select "Change Color" now actually changes the color.** Previously every selection fell back to *Default* regardless of which color you tapped. Root cause was a case-mismatch between the bulk picker's lowercase keys (`"red"`, `"blue"`, ...) and `NoteColorHelper`'s Title Case map (`"Red"`, `"Blue"`, ...). The picker now passes the displayed label straight through so it matches the map lookup that the single-note picker already used.
+
+### ✨ Small improvements
+- 🗂️ **New notes inherit the current folder filter.** When you're viewing a specific folder in the Notes tab and tap the FAB to add a new note — whether via **+ Note**, **Camera scan**, or **File scan** — the new note is automatically assigned to that folder. No more "why did my new note land in 'All'?" moments.
+  - Implementation detail: `NotesFragment.getSelectedFolderId()` exposes the active chip id, MainActivity captures it at FAB-tap time (important for async AI scans where the user might switch tabs before the result lands), and `NoteEditorActivity` applies it via a new `EXTRA_PRESELECTED_FOLDER_ID` intent extra on the new-note path only.
+
+---
+
 # 📚🔒 StudyVault v2.0 — The Notes Overhaul
 
 > **Biggest update since launch.** Multi-select, rich multimedia attachments, archive + trash, checklists, and a proper ZIP backup format — all while keeping your existing data safe through the first non-destructive migration.
