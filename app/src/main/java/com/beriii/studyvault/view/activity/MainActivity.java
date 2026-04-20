@@ -30,6 +30,7 @@ import com.beriii.studyvault.model.entity.FlashcardDeck;
 import com.beriii.studyvault.utils.AiConfig;
 import com.beriii.studyvault.utils.AiService;
 import com.beriii.studyvault.utils.AppExecutors;
+import com.beriii.studyvault.utils.DataConstants;
 import com.beriii.studyvault.utils.DocxParser;
 import com.beriii.studyvault.utils.GameEngine;
 import com.beriii.studyvault.utils.MarkdownHelper;
@@ -103,6 +104,9 @@ public class MainActivity extends AppCompatActivity {
 
     private ActivityResultLauncher<Void> cameraLauncher;
     private ActivityResultLauncher<String[]> fileLauncher;
+    // Captured at FAB tap so AI scan results can auto-assign the folder that was active
+    // when the user started the scan (they may switch tabs before the async result lands).
+    private long pendingAiScanFolderId = -1L;
 
     private void SetupLaunchers() {
         cameraLauncher = registerForActivityResult(new ActivityResultContracts.TakePicturePreview(), result -> {
@@ -228,8 +232,13 @@ public class MainActivity extends AppCompatActivity {
                      Intent intent = new Intent(MainActivity.this, NoteEditorActivity.class);
                      intent.putExtra("AI_TITLE", finalTitle);
                      intent.putExtra("AI_CONTENT", MarkdownHelper.parseMarkdownToHtml(finalBody));
+                     if (pendingAiScanFolderId > 0) {
+                         intent.putExtra(DataConstants.EXTRA_PRESELECTED_FOLDER_ID, pendingAiScanFolderId);
+                     }
+                     pendingAiScanFolderId = -1L;
                      startActivity(intent);
                 } else {
+                     pendingAiScanFolderId = -1L;
                      processFlashcardResult(finalTitle, finalBody);
                 }
             }
@@ -310,9 +319,28 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.fabNote).setOnClickListener(v -> {
             closeFab();
             if (currentNavId == R.id.nav_notes) {
-                startActivity(new Intent(this, NoteEditorActivity.class));
+                Intent intent = new Intent(this, NoteEditorActivity.class);
+                long folderId = getCurrentSelectedFolderId();
+                if (folderId > 0) {
+                    intent.putExtra(DataConstants.EXTRA_PRESELECTED_FOLDER_ID, folderId);
+                }
+                startActivity(intent);
             }
         });
+    }
+
+    /**
+     * Returns the folder id currently selected in {@link NotesFragment}'s chip group,
+     * or -1 if no folder is selected or the Notes tab is not active.
+     * Used by FAB handlers so newly created notes inherit the current folder filter.
+     */
+    private long getCurrentSelectedFolderId() {
+        if (currentNavId != R.id.nav_notes) return -1L;
+        Fragment frag = getSupportFragmentManager().findFragmentById(R.id.fragmentContainer);
+        if (frag instanceof NotesFragment) {
+            return ((NotesFragment) frag).getSelectedFolderId();
+        }
+        return -1L;
     }
     
     private void startCameraScan() {
@@ -325,9 +353,10 @@ public class MainActivity extends AppCompatActivity {
             Snackbar.make(findViewById(R.id.main), "Internet connection required for AI scan", Snackbar.LENGTH_LONG).show();
             return;
         }
+        pendingAiScanFolderId = getCurrentSelectedFolderId();
         cameraLauncher.launch(null);
     }
-    
+
     private void startFileScan() {
         if (!hasValidApiKey()) {
             showMissingApiKeyDialog();
@@ -338,6 +367,7 @@ public class MainActivity extends AppCompatActivity {
             Snackbar.make(findViewById(R.id.main), "Internet connection required for AI scan", Snackbar.LENGTH_LONG).show();
             return;
         }
+        pendingAiScanFolderId = getCurrentSelectedFolderId();
         fileLauncher.launch(new String[]{"application/pdf", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
     }
 
