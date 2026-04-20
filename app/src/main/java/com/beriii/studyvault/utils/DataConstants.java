@@ -34,6 +34,7 @@ public class DataConstants {
     public static final String EXTRA_NOTE_ID = "EXTRA_NOTE_ID";
     public static final String EXTRA_AUTH_PURPOSE = "EXTRA_NOTE_PURPOSE";
     public static final String EXTRA_DECK_ID = "EXTRA_DECK_ID";
+    public static final String EXTRA_PRESELECTED_FOLDER_ID = "EXTRA_PRESELECTED_FOLDER_ID";
 
     // Database
     public static final String DATABASE_NAME = "studyvault.db";

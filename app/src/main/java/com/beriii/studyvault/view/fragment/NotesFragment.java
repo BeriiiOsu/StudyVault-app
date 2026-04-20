@@ -68,6 +68,15 @@ public class NotesFragment extends Fragment implements NoteController.NoteView, 
     public NotesFragment() {
     }
 
+    /**
+     * Returns the currently selected folder chip id, or -1 if "All" / no chip is selected.
+     * Used by {@link com.beriii.studyvault.view.activity.MainActivity}'s FAB handlers so
+     * new notes created while filtering by a folder are auto-assigned to that folder.
+     */
+    public long getSelectedFolderId() {
+        return selectedFolderId;
+    }
+
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
@@ -484,11 +493,11 @@ public class NotesFragment extends Fragment implements NoteController.NoteView, 
     }
 
     private void showBulkColorPicker(List<Long> ids) {
+        // Title Case keys match NoteColorHelper.COLOR_MAP — lowercase falls back to Default.
         String[] labels = {"Default", "Red", "Orange", "Yellow", "Green", "Blue", "Purple", "Pink"};
-        String[] keys   = {"default", "red", "orange", "yellow", "green", "blue", "purple", "pink"};
         new MaterialAlertDialogBuilder(requireContext())
                 .setTitle("Change Color")
-                .setItems(labels, (d, which) -> noteController.bulkSetColor(ids, keys[which]))
+                .setItems(labels, (d, which) -> noteController.bulkSetColor(ids, labels[which]))
                 .show();
     }
 
