@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/action_sel_pin"
+        android:icon="@drawable/ic_pin"
+        android:title="Pin"
+        app:showAsAction="ifRoom" />
+    <item
+        android:id="@+id/action_sel_color"
+        android:icon="@drawable/ic_color"
+        android:title="Color"
+        app:showAsAction="ifRoom" />
+    <item
+        android:id="@+id/action_sel_archive"
+        android:icon="@drawable/ic_archive"
+        android:title="Archive"
+        app:showAsAction="ifRoom" />
+    <item
+        android:id="@+id/action_sel_trash"
+        android:icon="@drawable/ic_delete"
+        android:title="Move to Trash"
+        app:showAsAction="ifRoom" />
+    <item
+        android:id="@+id/action_sel_hide"
+        android:icon="@drawable/ic_hide"
+        android:title="Hide"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_sel_folder"
+        android:icon="@drawable/ic_folder"
+        android:title="Move to Folder"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_sel_select_all"
+        android:title="Select All"
+        app:showAsAction="never" />
+</menu>
