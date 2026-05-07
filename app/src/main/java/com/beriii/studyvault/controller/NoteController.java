@@ -6,12 +6,18 @@ import static com.beriii.studyvault.utils.DataConstants.COL_NOTE_TITLE;
 import static com.beriii.studyvault.utils.DataConstants.COL_NOTE_UPDATED;
 import static com.beriii.studyvault.utils.DataConstants.TRASH_RETENTION_MS;
 
+import android.content.Context;
+
+import com.beriii.studyvault.model.dao.NoteAttachmentDao;
 import com.beriii.studyvault.model.dao.NoteDao;
 import com.beriii.studyvault.model.db.Database;
 import com.beriii.studyvault.model.entity.Note;
+import com.beriii.studyvault.model.entity.NoteAttachment;
 import com.beriii.studyvault.utils.AppExecutors;
+import com.beriii.studyvault.utils.AttachmentFileManager;
 import com.beriii.studyvault.utils.PrefManager;
 
+import java.io.File;
 import java.util.Collection;
 import java.util.List;
 
@@ -22,14 +28,19 @@ public class NoteController {
         void onNoteSaved(long noteId);
         void onNoteDeleted();
         default void onBulkActionComplete(int affected) {}
+        default void onNoteDuplicated(long newNoteId) {}
     }
 
     private NoteView view;
     private final NoteDao noteDao;
+    private final NoteAttachmentDao attachmentDao;
+    private final Database database;
     private final AppExecutors executors;
 
     public NoteController(Database db) {
+        this.database = db;
         this.noteDao = new NoteDao(db);
+        this.attachmentDao = new NoteAttachmentDao(db);
         this.executors = AppExecutors.getInstance();
     }
     public void attachView(NoteView view) {
@@ -135,6 +146,111 @@ public class NoteController {
                 if (view != null) view.onNoteDeleted();
             });
         });
+    }
+
+    public void duplicateNote(long sourceNoteId, Context appContext) {
+        executors.diskIO().execute(() -> {
+            Note src = noteDao.getById(sourceNoteId);
+            if (src == null) {
+                executors.mainThread().execute(() -> {
+                    if (view != null) view.onNoteDuplicated(-1);
+                });
+                return;
+            }
+
+            long now = System.currentTimeMillis();
+            Note copy = new Note();
+            String srcTitle = src.getTitle() != null ? src.getTitle() : "";
+            copy.setTitle(srcTitle.isEmpty() ? "Copy" : srcTitle + " (Copy)");
+            copy.setBody(src.getBody());
+            copy.setBodyHtml(src.getBodyHtml());
+            copy.setFolderId(src.getFolderId());
+            copy.setColorKey(src.getColorKey());
+            copy.setCreatedAt(now);
+            copy.setUpdatedAt(now);
+            copy.setPinned(false);
+            copy.setHidden(false);
+            copy.setArchived(false);
+            copy.setTrashed(false);
+            copy.setHasChecklist(src.hasChecklist());
+
+            List<NoteAttachment> originals = attachmentDao.getByNoteId(sourceNoteId);
+            AttachmentFileManager fm = new AttachmentFileManager(appContext);
+
+            database.getWritableDatabase().beginTransaction();
+            long newId;
+            try {
+                newId = noteDao.insert(copy);
+                copy.setId(newId);
+
+                int savedAttachments = 0;
+                if (originals != null && !originals.isEmpty()) {
+                    for (NoteAttachment a : originals) {
+                        File srcFile = fm.resolve(a.getFilePath());
+                        if (srcFile == null || !srcFile.exists()) continue;
+                        String subdir = subdirForType(a.getType());
+                        String ext = extensionOf(a.getFilePath());
+                        String newRel = fm.copyFileToAttachment(srcFile, subdir, ext);
+                        if (newRel == null) continue;
+
+                        String newThumb = null;
+                        if (a.getThumbnailPath() != null) {
+                            File srcThumb = fm.resolve(a.getThumbnailPath());
+                            if (srcThumb != null && srcThumb.exists()) {
+                                newThumb = fm.copyFileToAttachment(
+                                        srcThumb,
+                                        AttachmentFileManager.SUBDIR_THUMBS,
+                                        extensionOf(a.getThumbnailPath()));
+                            }
+                        }
+
+                        NoteAttachment dup = new NoteAttachment();
+                        dup.setNoteId(newId);
+                        dup.setType(a.getType());
+                        dup.setFilePath(newRel);
+                        dup.setMimeType(a.getMimeType());
+                        dup.setFileSize(a.getFileSize());
+                        dup.setDurationMs(a.getDurationMs());
+                        dup.setWidth(a.getWidth());
+                        dup.setHeight(a.getHeight());
+                        dup.setThumbnailPath(newThumb);
+                        dup.setSortOrder(a.getSortOrder());
+                        dup.setCreatedAt(now);
+                        attachmentDao.insert(dup);
+                        savedAttachments++;
+                    }
+                }
+                if (savedAttachments > 0) {
+                    copy.setHasAttachments(true);
+                    noteDao.update(copy);
+                }
+                database.getWritableDatabase().setTransactionSuccessful();
+            } finally {
+                database.getWritableDatabase().endTransaction();
+            }
+
+            final long finalId = newId;
+            executors.mainThread().execute(() -> {
+                if (view != null) view.onNoteDuplicated(finalId);
+            });
+        });
+    }
+
+    private static String subdirForType(String type) {
+        if (type == null) return AttachmentFileManager.SUBDIR_IMAGES;
+        switch (type) {
+            case NoteAttachment.TYPE_AUDIO:   return AttachmentFileManager.SUBDIR_AUDIO;
+            case NoteAttachment.TYPE_DRAWING: return AttachmentFileManager.SUBDIR_DRAWINGS;
+            case NoteAttachment.TYPE_IMAGE:
+            default:                          return AttachmentFileManager.SUBDIR_IMAGES;
+        }
+    }
+
+    private static String extensionOf(String path) {
+        if (path == null) return "bin";
+        int dot = path.lastIndexOf('.');
+        if (dot < 0 || dot == path.length() - 1) return "bin";
+        return path.substring(dot + 1);
     }
 
     public void togglePin(long noteId, boolean pinned) {

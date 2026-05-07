@@ -1,3 +1,98 @@
+# 📚🔒 StudyVault v2.1 — Multi-Provider AI
+
+> AI Generation is no longer Gemini-only. Pick from seven providers (Claude, Gemini, OpenAI, DeepSeek, xAI/Grok, Mistral, Groq) or wire up any OpenAI-compatible endpoint. API keys are now stored encrypted, verified before use, and the model dropdown reflects what *your* key can actually access.
+
+## 🆕 What's New (v2.1)
+
+### 🤖 Multi-provider AI Generation
+Settings → AI Generation now has three rows: **AI Provider**, **AI Model**, and **API Key & Verification**.
+
+| Provider | Default model | Notes |
+|---|---|---|
+| 🟣 Anthropic Claude | `claude-sonnet-4-6` | Opus / Sonnet / Haiku 4.5 |
+| 🔵 Google Gemini | `gemini-2.5-flash` | Existing default — no action needed for current users |
+| 🟢 OpenAI (GPT) | `gpt-5-mini` | GPT-5 family + GPT-4o |
+| 🐋 DeepSeek | `deepseek-chat` | V3 chat + R1 reasoner |
+| ⚫ xAI (Grok) | `grok-3` | Grok 4 / 3 / 3-mini / 2 |
+| 🟠 Mistral AI | `mistral-medium-latest` | Large / Medium / Small / Codestral |
+| ⚡ Groq | `llama-3.3-70b-versatile` | Free tier; very fast inference |
+| 🛠️ Other (Custom Endpoint) | _your input_ | Any OpenAI-compatible API — base URL + model + key |
+
+The **Other** option covers anything not in the first-class list (Cohere, Perplexity, Together, Ollama, LiteLLM, LocalAI, custom proxies, etc.) as long as it speaks the OpenAI `/chat/completions` shape.
+
+### ✅ Verify before you use
+- The dialog has a **Verify** button that fires a 1-token authenticated ping to the chosen provider/model and returns ✅ Verified, ❌ <error message>, or ⚠ Network error.
+- AI features (camera scan, file scan, flashcard generation) are **disabled** until the active provider is verified at least once. The status persists across launches — no need to re-verify every time.
+- Verification state and key are scoped per-provider: switching from Gemini to Claude doesn't wipe either's setup; both can be configured in parallel.
+
+### 🔍 Dynamic model lists
+After a successful Verify, the app calls the provider's `/models` endpoint and replaces the static dropdown with the live list — filtered to chat-capable models only (no embeddings, audio, image-gen, moderation, etc.). Means:
+- New models the provider ships are picked up automatically without an app update.
+- Models your key *can't* access (e.g. an Anthropic key without Opus, an OpenAI org without GPT-5) won't show up.
+- If `/models` is unreachable or unsupported (some Custom endpoints), the static fallback list keeps the dropdown usable.
+
+The fetched list is cached per provider, so the next time you open Settings the dropdown loads instantly with the live entries.
+
+### 🛡️ Encrypted key storage
+- API keys are now stored in **`EncryptedSharedPreferences`** (AES-256-GCM, AndroidX Security) in a separate `studyvault_secure.xml` file, **not** in plain `SharedPreferences`.
+- `adb shell run-as com.beriii.studyvault cat shared_prefs/studyvault_secure.xml` shows ciphertext only — keys are never written in plaintext on disk and never echoed to logs.
+- A safe fallback file kicks in only on the rare devices where the Android Keystore is broken (so the app still functions; you'd just be asked to re-verify).
+
+### 🔐 Password-masked input + show/hide
+The API key field is masked by default with a trailing eye icon to peek when you need to. Closes the old behavior where the key was rendered in plain text in the dialog.
+
+---
+
+## 🔄 Migration & Backward Compatibility
+
+- **Existing Gemini users keep working without touching anything.** On first launch of v2.1, your previously-saved Gemini key is moved from plain prefs to the encrypted store, marked as already-verified, and your model selection is preserved. The plain-text copy is then **deleted** from `shared_prefs`.
+- The migration runs once (gated by an `ai_migrated_v1` flag) and is idempotent.
+- AI features remain available immediately — no re-verify prompt for existing users.
+
+---
+
+## 🧰 Under the Hood (v2.1)
+
+- **New `com.beriii.studyvault.ai` package** with `AIProvider` interface + `ClaudeProvider`, `GeminiProvider`, `OpenAIProvider` (also serves DeepSeek/xAI/Mistral/Groq via constructor parameterization), `CustomProvider`, plus a small `AIProviders` registry. The rest of the app calls `AiService`, which is now a thin dispatcher reading the active provider out of `PrefManager`.
+- **Provider abstraction** keeps each integration tiny:
+  - Claude → `POST /v1/messages` (`x-api-key` + `anthropic-version: 2023-06-01`), Anthropic content blocks for text/image/PDF
+  - Gemini → existing `:generateContent` flow preserved verbatim
+  - OpenAI-compatible → `POST /chat/completions` (`Authorization: Bearer`), `image_url` content blocks for vision-capable models, automatic `max_completion_tokens` ↔ `max_tokens` fallback for older models
+- **`HttpUtil`** keeps networking on stock `HttpURLConnection` — no new HTTP/JSON dependencies pulled in.
+- **`PrefManager`** gained provider/model/key/verified accessors, model cache helpers, and the v1 legacy-key migration. The encrypted prefs handle is provided by a new `SecurePrefs` singleton.
+
+### Dependencies added
+- `androidx.security:security-crypto:1.1.0-alpha06` — for `EncryptedSharedPreferences` + `MasterKey`
+
+### Files added
+- `ai/AIProvider.java`, `ai/AIProviders.java`, `ai/ClaudeProvider.java`, `ai/GeminiProvider.java`, `ai/OpenAIProvider.java`, `ai/CustomProvider.java`, `ai/HttpUtil.java`
+- `utils/SecurePrefs.java`
+- `res/layout/dialog_ai_setup.xml`
+
+---
+
+## ⚠️ Known Limitations / Out of Scope (v2.1)
+
+- No usage / cost tracking or billing UI.
+- No rate-limit warnings or quota meters.
+- Custom (Other) endpoints are assumed to speak OpenAI's `/chat/completions` shape — fully bespoke schemas aren't supported.
+- Some non-chat providers (image generation, voice) are filtered out of the live model list — this is intentional, not a bug.
+
+---
+
+# 📚🔒 StudyVault v2.0.2 — Stability Patch
+
+> Three crash/data fixes reported against v2.0.1.
+
+## 🩹 Patch Notes (v2.0.2)
+
+### 🐛 Bug fixes
+- 💥 **Random crash on launch after long absence is fixed.** Cold-launching the release APK after the OS had killed the process would sometimes crash on the first try and work on the second. Root cause: `PrefManager` is a static singleton that was only initialized in `SplashActivity.onCreate`. When Android restored the top activity (MainActivity / NoteEditor / Authentication / etc.) directly after process death, `PrefManager.getInstance()` returned `null` → NPE on the first `getThemeMode()` / `getFontStyle()` call. Initialization now happens in a new `StudyVaultApp` `Application` subclass, so it runs before any restored activity regardless of which one the OS picks as the entry point.
+- 👯 **MainActivity no longer launches twice.** Pressing back from the home screen previously sometimes returned to a duplicate MainActivity instead of exiting. Root cause: `SplashActivity` posted a 1.5 s delayed `Runnable` that started MainActivity and finished — but the runnable was never cancelled on activity destroy and didn't check `isFinishing()`/`isDestroyed()`. A configuration change or recents-relaunch during the splash delay caused both the original and the recreated SplashActivity's runnables to fire, stacking two MainActivity instances (which uses standard launchMode). The Handler/Runnable are now instance fields, cancelled in `onDestroy()`, and the runnable bails out if the activity is already finishing.
+- 🖼️ **Removed media stays removed.** Inserting an image / drawing / voice clip into a note, deleting it with backspace, then reopening the note caused the deleted item to reappear. Root cause: backspacing the inline `ImageSpan` removed it from the body but left the underlying row in the `note_attachments` table. On reopen, a "legacy migration" path detected the orphaned attachment row and re-inserted it as an inline span. `NoteEditorActivity.saveNote()` now scans the body for `sv-attachment://{id}` references and deletes any DB row + file for this note that's no longer referenced (with a 3 s recency window so an in-flight insertion can't be torpedoed). Existing legacy data still migrates correctly because cleanup runs before reopen, leaving nothing for the migration path to re-attach.
+
+---
+
 # 📚🔒 StudyVault v2.0.1 — Patch
 
 > Small follow-up patch addressing two issues reported against v2.0.

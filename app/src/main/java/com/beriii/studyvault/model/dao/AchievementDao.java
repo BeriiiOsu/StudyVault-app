@@ -23,7 +23,6 @@ public class AchievementDao {
     public List<Achievement> getAll() {
         SQLiteDatabase sq = db.getReadableDatabase();
         List<Achievement> list = new ArrayList<>();
-        // Show unlocked first, then by id
         Cursor c = sq.query(TABLE_ACHIEVEMENTS, null, null, null, null, null,
                 COL_ACH_UNLOCKED + " DESC, " + COL_ACH_ID + " ASC");
         while (c.moveToNext()) {
@@ -57,7 +56,6 @@ public class AchievementDao {
         sq.update(TABLE_ACHIEVEMENTS, cv, COL_ACH_KEY + "=?", new String[]{key});
         sq.close();
 
-        // Return the full achievement object
         SQLiteDatabase sq2 = db.getReadableDatabase();
         Cursor c = sq2.query(TABLE_ACHIEVEMENTS, null,
                 COL_ACH_KEY + "=?", new String[]{key}, null, null, null);

@@ -9,6 +9,9 @@ public class DataConstants {
     public static final String THEME_MODE = "THEME_MODE";
     public static final String FONT_STYLE = "FONT_STYLE";
     public static final String KEY_NOTE_SORT = "NOTE_SORT";
+    public static final String KEY_NOTE_LAYOUT = "NOTE_LAYOUT";
+    public static final String NOTE_LAYOUT_GRID = "grid";
+    public static final String NOTE_LAYOUT_LIST = "list";
     public static final String KEY_DISGUISE_ENABLED = "DISGUISE_ENABLED";
     public static final String KEY_DISPLAY_NAME = "DISPLAY_NAME";
     public static final String KEY_STUDY_AUTO_TTS = "STUDY_AUTO_TTS";

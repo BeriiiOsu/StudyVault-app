@@ -10,7 +10,6 @@ import com.beriii.studyvault.utils.AppExecutors;
 
 import java.util.ArrayList;
 import java.util.List;
-//to be implement using AI
 public class FlashcardController {
     public interface FlashcardView {
         void onDecksLoaded(List<FlashcardDeck> decks);
@@ -186,7 +185,6 @@ public class FlashcardController {
         String body = note.getBody();
         if (body == null || body.trim().isEmpty()) return cards;
 
-        // Strategy 1: Q&A format (lines ending with ?)
         String[] lines = body.split("\\n");
         for (int i = 0; i < lines.length - 1; i++) {
             String line = lines[i].trim();
@@ -199,7 +197,6 @@ public class FlashcardController {
             }
         }
 
-        // Strategy 2: Dash-separated (- term: definition or - term - definition)
         if (cards.isEmpty()) {
             for (String line : lines) {
                 String trimmed = line.trim();
@@ -222,7 +219,6 @@ public class FlashcardController {
             }
         }
 
-        // Strategy 3: Paragraph pairs
         if (cards.isEmpty()) {
             String[] paragraphs = body.split("\\n\\n+");
             for (int i = 0; i < paragraphs.length - 1; i += 2) {

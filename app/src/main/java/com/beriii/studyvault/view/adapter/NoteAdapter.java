@@ -1,6 +1,7 @@
 package com.beriii.studyvault.view.adapter;
 
 import android.content.Context;
+import android.graphics.drawable.Drawable;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -28,6 +29,7 @@ public class NoteAdapter extends RecyclerView.Adapter<NoteAdapter.NoteViewHolder
     private OnNoteLongClickListener longClickListener;
     private NoteSelectionTracker tracker;
     private OnSelectionModeEnterListener enterListener;
+    private boolean listLayout = false;
 
     public interface OnNoteClickListener {
         void onNoteClick(Note note);
@@ -54,6 +56,12 @@ public class NoteAdapter extends RecyclerView.Adapter<NoteAdapter.NoteViewHolder
                                     OnSelectionModeEnterListener enterListener) {
         this.tracker = tracker;
         this.enterListener = enterListener;
+    }
+
+    public void setListLayout(boolean listLayout) {
+        if (this.listLayout == listLayout) return;
+        this.listLayout = listLayout;
+        notifyDataSetChanged();
     }
 
     public void refreshSelection() {
@@ -92,11 +100,25 @@ public class NoteAdapter extends RecyclerView.Adapter<NoteAdapter.NoteViewHolder
         holder.tvTitle.setText(note.getTitle() != null && !note.getTitle().isEmpty() ? note.getTitle() : "Untitled");
         holder.tvBody.setText(note.getBody() != null ? note.getBody() : "");
         holder.tvBody.setVisibility(note.getBody() != null && !note.getBody().isEmpty() ? View.VISIBLE : View.GONE);
+        holder.tvBody.setMaxLines(listLayout ? 3 : 6);
         holder.tvDate.setText(DateUtils.getRelativeTime(note.getUpdatedAt()));
         holder.ivPin.setVisibility(note.isPinned() ? View.VISIBLE : View.GONE);
-
-        int color = NoteColorHelper.resolveNoteColor(context, note.getColorKey());
-        holder.cardView.setCardBackgroundColor(color);
+        Drawable bg = NoteColorHelper.resolveBackgroundDrawable(
+                context, note.getColorKey());
+        if (bg != null) {
+            holder.cardView.setCardBackgroundColor(android.graphics.Color.TRANSPARENT);
+            if (holder.backgroundView != null) {
+                holder.backgroundView.setBackground(bg);
+                holder.backgroundView.setVisibility(View.VISIBLE);
+            }
+        } else {
+            int color = NoteColorHelper.resolveNoteColor(context, note.getColorKey());
+            holder.cardView.setCardBackgroundColor(color);
+            if (holder.backgroundView != null) {
+                holder.backgroundView.setBackground(null);
+                holder.backgroundView.setVisibility(View.GONE);
+            }
+        }
 
         boolean selected = tracker != null && tracker.contains(note.getId());
         holder.cardView.setChecked(selected);
@@ -137,6 +159,7 @@ public class NoteAdapter extends RecyclerView.Adapter<NoteAdapter.NoteViewHolder
         MaterialCardView cardView;
         ImageView ivPin;
         TextView tvTitle, tvBody, tvDate;
+        @androidx.annotation.Nullable View backgroundView;
 
         NoteViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -145,6 +168,7 @@ public class NoteAdapter extends RecyclerView.Adapter<NoteAdapter.NoteViewHolder
             tvTitle = itemView.findViewById(R.id.tvTitle);
             tvBody = itemView.findViewById(R.id.tvBody);
             tvDate = itemView.findViewById(R.id.tvDate);
+            backgroundView = itemView.findViewById(R.id.cardBackgroundOverlay);
         }
     }
 }

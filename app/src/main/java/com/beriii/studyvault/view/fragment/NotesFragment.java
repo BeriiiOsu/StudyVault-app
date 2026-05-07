@@ -13,6 +13,7 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.widget.SearchView;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.ItemTouchHelper;
+import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.recyclerview.widget.StaggeredGridLayoutManager;
 
@@ -67,12 +68,6 @@ public class NotesFragment extends Fragment implements NoteController.NoteView, 
 
     public NotesFragment() {
     }
-
-    /**
-     * Returns the currently selected folder chip id, or -1 if "All" / no chip is selected.
-     * Used by {@link com.beriii.studyvault.view.activity.MainActivity}'s FAB handlers so
-     * new notes created while filtering by a folder are auto-assigned to that folder.
-     */
     public long getSelectedFolderId() {
         return selectedFolderId;
     }
@@ -109,7 +104,7 @@ public class NotesFragment extends Fragment implements NoteController.NoteView, 
         });
         adapter.setSelectionTracker(selectionTracker, this::enterSelectionMode);
 
-        recyclerView.setLayoutManager(new StaggeredGridLayoutManager(2, StaggeredGridLayoutManager.VERTICAL));
+        applyNoteLayout(recyclerView, PrefManager.getInstance().getNoteLayout());
         recyclerView.setAdapter(adapter);
 
         new ItemTouchHelper(new ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT | ItemTouchHelper.RIGHT) {
@@ -148,6 +143,9 @@ public class NotesFragment extends Fragment implements NoteController.NoteView, 
             int id = item.getItemId();
             if (id == R.id.action_search) {
                 return true;
+            } else if (id == R.id.action_toggle_layout) {
+                toggleNoteLayout();
+                return true;
             } else if (id == R.id.action_sort) {
                 showSortDialog();
                 return true;
@@ -168,6 +166,7 @@ public class NotesFragment extends Fragment implements NoteController.NoteView, 
             }
             return false;
         });
+        updateLayoutToggleIcon(PrefManager.getInstance().getNoteLayout());
         MenuItem searchItem = toolbar.getMenu().findItem(R.id.action_search);
         SearchView searchView = (SearchView) searchItem.getActionView();
         if (searchView != null) {
@@ -252,26 +251,46 @@ public class NotesFragment extends Fragment implements NoteController.NoteView, 
         }
     }
 
-    private void showColorPickerForNote(Note note){
-        String[] colors = {"Default", "Red", "Orange", "Yellow", "Green", "Blue", "Purple", "Pink"};
-
-        int checkedItem = 0;
-        String currentColor = note.getColorKey() != null ? note.getColorKey() : "default";
-        for (int i = 0; i < colors.length; i++) {
-            if (colors[i].equals(currentColor)) {
-                checkedItem = i;
-                break;
-            }
+    private void applyNoteLayout(RecyclerView rv, String layout) {
+        if (com.beriii.studyvault.utils.DataConstants.NOTE_LAYOUT_LIST.equals(layout)) {
+            rv.setLayoutManager(new LinearLayoutManager(requireContext()));
+        } else {
+            rv.setLayoutManager(new StaggeredGridLayoutManager(
+                    2, StaggeredGridLayoutManager.VERTICAL));
         }
-        new MaterialAlertDialogBuilder(requireContext())
-                .setTitle("Note Color")
-                .setSingleChoiceItems(colors, checkedItem, (dialog, which) -> {
-                    note.setColorKey(colors[which]);
-                    note.setUpdatedAt(System.currentTimeMillis());
-                    noteController.saveNote(note);
-                    dialog.dismiss();
-                })
-                .show();
+        if (adapter != null) adapter.setListLayout(
+                com.beriii.studyvault.utils.DataConstants.NOTE_LAYOUT_LIST.equals(layout));
+    }
+
+    private void toggleNoteLayout() {
+        String current = PrefManager.getInstance().getNoteLayout();
+        String next = com.beriii.studyvault.utils.DataConstants.NOTE_LAYOUT_LIST.equals(current)
+                ? com.beriii.studyvault.utils.DataConstants.NOTE_LAYOUT_GRID
+                : com.beriii.studyvault.utils.DataConstants.NOTE_LAYOUT_LIST;
+        PrefManager.getInstance().setNoteLayout(next);
+        applyNoteLayout(recyclerView, next);
+        updateLayoutToggleIcon(next);
+    }
+
+    private void updateLayoutToggleIcon(String layout) {
+        if (toolbar == null) return;
+        MenuItem item = toolbar.getMenu().findItem(R.id.action_toggle_layout);
+        if (item == null) return;
+        boolean isList = com.beriii.studyvault.utils.DataConstants.NOTE_LAYOUT_LIST.equals(layout);
+        item.setIcon(isList ? R.drawable.ic_view_grid : R.drawable.ic_view_list);
+        item.setTitle(isList ? "Grid view" : "List view");
+    }
+
+    private void showColorPickerForNote(Note note){
+        String currentColor = note.getColorKey() != null ? note.getColorKey() : "Default";
+        com.beriii.studyvault.view.fragment.NoteColorBottomSheet sheet =
+                com.beriii.studyvault.view.fragment.NoteColorBottomSheet.newInstance(currentColor);
+        sheet.setListener(key -> {
+            note.setColorKey(key);
+            note.setUpdatedAt(System.currentTimeMillis());
+            noteController.saveNote(note);
+        });
+        sheet.show(getChildFragmentManager(), "color_picker");
     }
     private void showSortDialog() {
         String[] options = {"Last Modified", "Date Created", "Title"};
@@ -493,12 +512,10 @@ public class NotesFragment extends Fragment implements NoteController.NoteView, 
     }
 
     private void showBulkColorPicker(List<Long> ids) {
-        // Title Case keys match NoteColorHelper.COLOR_MAP — lowercase falls back to Default.
-        String[] labels = {"Default", "Red", "Orange", "Yellow", "Green", "Blue", "Purple", "Pink"};
-        new MaterialAlertDialogBuilder(requireContext())
-                .setTitle("Change Color")
-                .setItems(labels, (d, which) -> noteController.bulkSetColor(ids, labels[which]))
-                .show();
+        com.beriii.studyvault.view.fragment.NoteColorBottomSheet sheet =
+                com.beriii.studyvault.view.fragment.NoteColorBottomSheet.newInstance(null);
+        sheet.setListener(key -> noteController.bulkSetColor(ids, key));
+        sheet.show(getChildFragmentManager(), "bulk_color_picker");
     }
 
     private void showBulkFolderPicker(List<Long> ids) {

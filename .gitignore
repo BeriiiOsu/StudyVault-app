@@ -1,0 +1,52 @@
+# Built application files
+*.apk
+*.aar
+*.ap_
+*.aab
+
+# Dalvik / VM
+*.dex
+
+# Java class files (in source dirs only)
+*.class
+
+# Generated build outputs
+bin/
+gen/
+out/
+build/
+app/build/
+app/release/
+release/
+
+# Gradle
+.gradle/
+
+# Local config (SDK path, signing creds, etc.)
+local.properties
+
+# Logs
+*.log
+
+# Android Studio
+.navigation/
+captures/
+.externalNativeBuild
+.cxx/
+
+# IntelliJ / Android Studio project metadata
+*.iml
+*.ipr
+.idea/
+
+# Keystore files (never commit signing material)
+*.jks
+*.keystore
+keystore.properties
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Claude Code session state
+.claude/

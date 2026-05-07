@@ -6,18 +6,6 @@ import android.content.ContentValues;
 import android.database.sqlite.SQLiteDatabase;
 import android.util.Log;
 
-/**
- * Non-destructive migration from schema v4 → v5.
- *
- * Adds:
- *  - is_archived, archived_at, is_trashed, trashed_at, has_attachments, has_checklist columns on notes
- *  - note_attachments table for image/audio/drawing media
- *  - 4 new achievements (Archivist, Multi-tasker, Show & Tell, Checklist Champion)
- *  - Indexes for new columns
- *
- * All work runs inside the existing onUpgrade transaction (SQLiteOpenHelper wraps onUpgrade automatically).
- * Existing user data is preserved.
- */
 public final class Migration_4_5 {
 
     private static final String TAG = "Migration_4_5";
@@ -79,7 +67,6 @@ public final class Migration_4_5 {
     }
 
     private static void seedNewAchievements(SQLiteDatabase db) {
-        // INSERT OR IGNORE so re-running is safe (achievement key is UNIQUE).
         insertAch(db, "first_archive",      "Archivist",          "Archive your first note",                                     "ic_note",      10);
         insertAch(db, "bulk_master",        "Multi-tasker",       "Perform a bulk action on 5+ notes at once",                   "ic_note",      15);
         insertAch(db, "first_attachment",   "Show & Tell",        "Add your first image, voice note, or drawing to a note",      "ic_camera",    15);
@@ -95,7 +82,6 @@ public final class Migration_4_5 {
         cv.put(COL_ACH_XP, xp);
         cv.put(COL_ACH_UNLOCKED, 0);
         cv.put(COL_ACH_UNLOCKED_AT, 0);
-        // CONFLICT_IGNORE so existing keys don't crash the migration on re-run/dev devices
         db.insertWithOnConflict(TABLE_ACHIEVEMENTS, null, cv, SQLiteDatabase.CONFLICT_IGNORE);
     }
 }

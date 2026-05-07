@@ -22,6 +22,9 @@ import com.beriii.studyvault.utils.ThemeManager;
 
 public class SplashActivity extends AppCompatActivity {
 
+    private Handler splashHandler;
+    private Runnable splashRunnable;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -37,17 +40,27 @@ public class SplashActivity extends AppCompatActivity {
             return insets;
         });
 
-
-        new Handler(Looper.getMainLooper()).postDelayed(() ->{
+        splashHandler = new Handler(Looper.getMainLooper());
+        splashRunnable = () -> {
+            if (isFinishing() || isDestroyed()) return;
             Database.getInstance(this);
-            if(PrefManager.getInstance().isLockEnabled()){
+            if (PrefManager.getInstance().isLockEnabled()) {
                 Intent intent = new Intent(this, AuthenticationActivity.class);
                 intent.putExtra(AUTH_PURPOSE, AUTH_UNLOCK_APP);
                 startActivity(intent);
-            }else{
+            } else {
                 startActivity(new Intent(this, MainActivity.class));
             }
             finish();
-        }, SPLASH_DELAY_MS);
+        };
+        splashHandler.postDelayed(splashRunnable, SPLASH_DELAY_MS);
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (splashHandler != null && splashRunnable != null) {
+            splashHandler.removeCallbacks(splashRunnable);
+        }
     }
 }

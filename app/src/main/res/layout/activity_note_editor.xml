@@ -106,123 +106,123 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
-            <LinearLayout
+            <HorizontalScrollView
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:orientation="horizontal"
-                android:gravity="center"
-                android:paddingHorizontal="8dp">
+                android:layout_height="wrap_content"
+                android:scrollbars="none"
+                android:fillViewport="true">
 
-                <ImageButton
-                    android:id="@+id/btnBold"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:src="@drawable/ic_bold"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="Bold"
-                    app:tint="@color/black"
-                    android:layout_weight="1"/>
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="4dp">
 
-                <ImageButton
-                    android:id="@+id/btnItalic"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:src="@drawable/ic_italic"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="Italic"
-                    app:tint="@color/black"
-                    android:layout_weight="1"/>
+                    <ImageButton
+                        android:id="@+id/btnBold"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:src="@drawable/ic_bold"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="Bold"
+                        app:tint="@color/black" />
 
-                <ImageButton
-                    android:id="@+id/btnUnderline"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:src="@drawable/ic_underline"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="Underline"
-                    app:tint="@color/black"
-                    android:layout_weight="1"/>
+                    <ImageButton
+                        android:id="@+id/btnItalic"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:src="@drawable/ic_italic"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="Italic"
+                        app:tint="@color/black" />
 
-                <ImageButton
-                    android:id="@+id/btnStrikethrough"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:src="@drawable/ic_strikethrough"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="Strikethrough"
-                    app:tint="@color/black"
-                    android:layout_weight="1"/>
-                <View
-                    android:layout_width="1dp"
-                    android:layout_height="24dp"
-                    android:background="@color/grey"
-                    android:layout_marginHorizontal="8dp" />
+                    <ImageButton
+                        android:id="@+id/btnUnderline"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:src="@drawable/ic_underline"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="Underline"
+                        app:tint="@color/black" />
 
-                <ImageButton
-                    android:id="@+id/btnBulletList"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:src="@drawable/ic_bullet_list"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="Bullet list" app:tint="@color/black"
-                    android:layout_weight="1"/>
+                    <ImageButton
+                        android:id="@+id/btnStrikethrough"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:src="@drawable/ic_strikethrough"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="Strikethrough"
+                        app:tint="@color/black" />
 
-                <ImageButton
-                    android:id="@+id/btnCheckbox"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:src="@drawable/ic_checkbox_unchecked"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="Insert checkbox"
-                    app:tint="@color/black"
-                    android:layout_weight="1"/>
+                    <View
+                        android:layout_width="1dp"
+                        android:layout_height="24dp"
+                        android:background="@color/grey"
+                        android:layout_marginHorizontal="10dp" />
 
-                <View
-                    android:layout_width="1dp"
-                    android:layout_height="24dp"
-                    android:background="@color/grey"
-                    android:layout_marginHorizontal="8dp" />
+                    <ImageButton
+                        android:id="@+id/btnBulletList"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:src="@drawable/ic_bullet_list"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="Bullet list"
+                        app:tint="@color/black" />
 
-                <ImageButton
-                    android:id="@+id/btnAttachImage"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:src="@drawable/ic_note"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="Insert image"
-                    app:tint="@color/black"
-                    android:layout_weight="1"/>
+                    <ImageButton
+                        android:id="@+id/btnCheckbox"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:src="@drawable/ic_checkbox_unchecked"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="Insert checkbox"
+                        app:tint="@color/black" />
 
-                <ImageButton
-                    android:id="@+id/btnAttachPhoto"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:src="@drawable/ic_camera"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="Take photo"
-                    app:tint="@color/black"
-                    android:layout_weight="1"/>
+                    <View
+                        android:layout_width="1dp"
+                        android:layout_height="24dp"
+                        android:background="@color/grey"
+                        android:layout_marginHorizontal="10dp" />
 
-                <ImageButton
-                    android:id="@+id/btnAttachDrawing"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:src="@drawable/ic_draw"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="Add drawing"
-                    app:tint="@color/black"
-                    android:layout_weight="1"/>
+                    <ImageButton
+                        android:id="@+id/btnAttachImage"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:src="@drawable/ic_image"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="Insert image"
+                        app:tint="@color/black" />
 
-                <ImageButton
-                    android:id="@+id/btnAttachVoice"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:src="@drawable/ic_speaker"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="Record voice note"
-                    app:tint="@color/black"
-                    android:layout_weight="1"/>
-            </LinearLayout>
+                    <ImageButton
+                        android:id="@+id/btnAttachPhoto"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:src="@drawable/ic_camera"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="Take photo"
+                        app:tint="@color/black" />
+
+                    <ImageButton
+                        android:id="@+id/btnAttachDrawing"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:src="@drawable/ic_draw"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="Add drawing"
+                        app:tint="@color/black" />
+
+                    <ImageButton
+                        android:id="@+id/btnAttachVoice"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:src="@drawable/ic_mic"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="Record voice note"
+                        app:tint="@color/black" />
+                </LinearLayout>
+            </HorizontalScrollView>
     </com.google.android.material.card.MaterialCardView>
 
 

@@ -21,9 +21,9 @@ public class FlashcardResultActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        ThemeManager.applyFont(this, PrefManager.getInstance().getFontStyle());
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_flashcard_result);
+        ThemeManager.applyFont(this, PrefManager.getInstance().getFontStyle());
 
         int knownCount = getIntent().getIntExtra(EXTRA_KNOWN_COUNT, 0);
         int learningCount = getIntent().getIntExtra(EXTRA_LEARNING_COUNT, 0);

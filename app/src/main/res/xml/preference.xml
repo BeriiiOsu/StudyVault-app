@@ -22,14 +22,19 @@
 
     <androidx.preference.PreferenceCategory android:title="AI Generation">
         <androidx.preference.ListPreference
+            android:key="ai_provider"
+            android:title="AI Provider"
+            app:useSimpleSummaryProvider="true" />
+
+        <androidx.preference.ListPreference
             android:key="ai_model"
             android:title="AI Model"
             app:useSimpleSummaryProvider="true" />
 
         <androidx.preference.Preference
-            android:key="custom_gemini_api_key"
-            android:title="Custom Gemini API Key"
-            android:summary="Not set (Using default app key)" />
+            android:key="ai_api_key"
+            android:title="API Key &amp; Verification"
+            android:summary="Not set (Required for AI features)" />
     </androidx.preference.PreferenceCategory>
 
     <androidx.preference.PreferenceCategory android:title="Pomodoro Timer">

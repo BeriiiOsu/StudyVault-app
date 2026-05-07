@@ -72,13 +72,11 @@ public class AuthenticationController {
 
                     @Override
                     public void onAuthenticationFailed() {
-                        // Called on single failed attempt; user can retry
                     }
 
                     @Override
                     public void onAuthenticationError(int errorCode, CharSequence errString) {
                         if (errorCode == BiometricPrompt.ERROR_NEGATIVE_BUTTON) {
-                            // User chose "Use PIN" - do nothing, they'll use PIN
                         } else {
                             if (view != null) view.onAuthFailure(errString.toString());
                         }

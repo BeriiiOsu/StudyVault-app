@@ -27,7 +27,6 @@ import com.beriii.studyvault.model.dao.FlashcardDeckDao;
 import com.beriii.studyvault.model.db.Database;
 import com.beriii.studyvault.model.entity.Flashcard;
 import com.beriii.studyvault.model.entity.FlashcardDeck;
-import com.beriii.studyvault.utils.AiConfig;
 import com.beriii.studyvault.utils.AiService;
 import com.beriii.studyvault.utils.AppExecutors;
 import com.beriii.studyvault.utils.DataConstants;
@@ -61,10 +60,10 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         ThemeManager.applyTheme(PrefManager.getInstance().getThemeMode());
-        ThemeManager.applyFont(this, PrefManager.getInstance().getFontStyle());
 
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
+        ThemeManager.applyFont(this, PrefManager.getInstance().getFontStyle());
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
@@ -104,8 +103,6 @@ public class MainActivity extends AppCompatActivity {
 
     private ActivityResultLauncher<Void> cameraLauncher;
     private ActivityResultLauncher<String[]> fileLauncher;
-    // Captured at FAB tap so AI scan results can auto-assign the folder that was active
-    // when the user started the scan (they may switch tabs before the async result lands).
     private long pendingAiScanFolderId = -1L;
 
     private void SetupLaunchers() {
@@ -171,13 +168,12 @@ public class MainActivity extends AppCompatActivity {
                     prompt += "\n\nPayload: " + rawTextPayload;
                 }
                 
-                String selectedModel = PrefManager.getInstance().getAiModel();
-                executeAiRequest(selectedModel, prompt, base64Payload, mimeType, which);
+                executeAiRequest(prompt, base64Payload, mimeType, which);
             })
             .show();
     }
 
-    private void executeAiRequest(String modelName, String prompt, String base64Payload, String mimeType, int optionIndex) {
+    private void executeAiRequest(String prompt, String base64Payload, String mimeType, int optionIndex) {
         LinearLayout layout = new LinearLayout(this);
         layout.setOrientation(LinearLayout.HORIZONTAL);
         layout.setPadding(64, 64, 64, 64);
@@ -200,7 +196,7 @@ public class MainActivity extends AppCompatActivity {
             
         pd.show();
 
-        AiService.generateContent(modelName, prompt, base64Payload, mimeType, new AiService.AiCallback() {
+        AiService.generateContent(prompt, base64Payload, mimeType, new AiService.AiCallback() {
             @Override
             public void onSuccess(String result) {
                 pd.dismiss();
@@ -329,11 +325,6 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
-    /**
-     * Returns the folder id currently selected in {@link NotesFragment}'s chip group,
-     * or -1 if no folder is selected or the Notes tab is not active.
-     * Used by FAB handlers so newly created notes inherit the current folder filter.
-     */
     private long getCurrentSelectedFolderId() {
         if (currentNavId != R.id.nav_notes) return -1L;
         Fragment frag = getSupportFragmentManager().findFragmentById(R.id.fragmentContainer);
@@ -454,15 +445,13 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private boolean hasValidApiKey() {
-        String customKey = PrefManager.getInstance().getGeminiApiKey();
-        return (customKey != null && !customKey.trim().isEmpty()) ||
-                (AiConfig.GEMINI_API_KEY != null && !AiConfig.GEMINI_API_KEY.isEmpty());
+        return PrefManager.getInstance().isAiUsable();
     }
 
     private void showMissingApiKeyDialog() {
         new MaterialAlertDialogBuilder(this)
                 .setTitle("API Key Required")
-                .setMessage("You need to set up a valid Gemini API Key in the Settings to use the AI Scanner.")
+                .setMessage("Set up and verify an AI provider API key in Settings to use the AI Scanner.")
                 .setPositiveButton("Go to Settings", (dialog, which) -> {
                     Intent intent = new Intent(MainActivity.this, SettingsActivity.class);
                     startActivity(intent);

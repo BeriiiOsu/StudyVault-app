@@ -52,7 +52,6 @@ public class QuizSetupActivity extends AppCompatActivity implements QuizControll
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        ThemeManager.applyFont(this, PrefManager.getInstance().getFontStyle());
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_quiz_setup);
         ThemeManager.applyFont(this, PrefManager.getInstance().getFontStyle());

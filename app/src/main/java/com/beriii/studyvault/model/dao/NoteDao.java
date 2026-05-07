@@ -272,7 +272,6 @@ public class NoteDao {
         List<Long> purged = new ArrayList<>();
         sql.beginTransaction();
         try {
-            // First collect the IDs about to be purged.
             try (Cursor c = sql.query(TABLE_NOTES, new String[]{COL_NOTE_ID},
                     COL_NOTE_TRASHED + "=1 AND " + COL_NOTE_TRASHED_AT + " < ?",
                     new String[]{String.valueOf(cutoffMillis)},
@@ -354,8 +353,6 @@ public class NoteDao {
         note.setHidden(cursor.getInt(cursor.getColumnIndexOrThrow(COL_NOTE_HIDDEN)) == 1);
         note.setCreatedAt(cursor.getLong(cursor.getColumnIndexOrThrow(COL_NOTE_CREATED)));
         note.setUpdatedAt(cursor.getLong(cursor.getColumnIndexOrThrow(COL_NOTE_UPDATED)));
-        // v5 columns — read defensively in case an older cursor (e.g., from a custom query)
-        // doesn't include them.
         note.setArchived(getIntSafe(cursor, COL_NOTE_ARCHIVED, 0) == 1);
         note.setArchivedAt(getLongSafe(cursor, COL_NOTE_ARCHIVED_AT, 0L));
         note.setTrashed(getIntSafe(cursor, COL_NOTE_TRASHED, 0) == 1);

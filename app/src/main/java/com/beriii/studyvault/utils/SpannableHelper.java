@@ -1,7 +1,10 @@
 package com.beriii.studyvault.utils;
 
 import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Typeface;
+import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.text.Editable;
 import android.text.Html;
@@ -9,9 +12,12 @@ import android.text.Spannable;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.style.DynamicDrawableSpan;
+import android.text.style.ImageSpan;
 import android.text.style.StrikethroughSpan;
 import android.text.style.StyleSpan;
 import android.text.style.UnderlineSpan;
+
+import java.io.File;
 
 import androidx.core.content.ContextCompat;
 
@@ -22,6 +28,8 @@ public class SpannableHelper {
     public static final char OBJ_REPLACEMENT = '\uFFFC';
     private static final char MARKER_CHECKED = '\uE001';
     private static final char MARKER_UNCHECKED = '\uE002';
+
+    public static final String ATTACHMENT_SRC_PREFIX = "sv-attachment://";
 
     private SpannableHelper() { }
 
@@ -47,17 +55,21 @@ public class SpannableHelper {
         return html;
     }
     public static Spanned fromHtml(String html) {
-        return fromHtml(html, null);
+        return fromHtml(html, null, null);
     }
 
     public static Spanned fromHtml(String html, Context context) {
+        return fromHtml(html, context, null);
+    }
+
+    public static Spanned fromHtml(String html, Context context, Html.ImageGetter imageGetter) {
         if (html == null || html.isEmpty()) {
             return new SpannableStringBuilder("");
         }
         String prepared = html
                 .replaceAll("(?i)<checkbox\\s+checked=\"true\"\\s*/>", String.valueOf(MARKER_CHECKED))
                 .replaceAll("(?i)<checkbox\\s+checked=\"false\"\\s*/>", String.valueOf(MARKER_UNCHECKED));
-        Spanned parsed = Html.fromHtml(prepared, Html.FROM_HTML_MODE_COMPACT);
+        Spanned parsed = Html.fromHtml(prepared, Html.FROM_HTML_MODE_COMPACT, imageGetter, null);
         if (context == null) {
             return parsed;
         }
@@ -121,6 +133,39 @@ public class SpannableHelper {
         }
         if (!found) {
             text.setSpan(new StyleSpan(style), start, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
+    }
+
+    public static int insertAttachmentImage(Editable text, int position,
+                                            long attachmentId, Drawable thumbnail) {
+        if (text == null || thumbnail == null) return position;
+        int pos = Math.max(0, Math.min(position, text.length()));
+        boolean needsLeadingNewline = pos > 0 && text.charAt(pos - 1) != '\n';
+        String insertion = (needsLeadingNewline ? "\n" : "") + OBJ_REPLACEMENT + "\n";
+        text.insert(pos, insertion);
+        int imgStart = pos + (needsLeadingNewline ? 1 : 0);
+        int imgEnd = imgStart + 1;
+        int density = (int) Math.min(thumbnail.getIntrinsicWidth(), 600);
+        int targetW = Math.max(1, density);
+        int targetH = thumbnail.getIntrinsicHeight() > 0
+                ? (int) Math.ceil(thumbnail.getIntrinsicHeight()
+                        * (targetW / (float) thumbnail.getIntrinsicWidth()))
+                : targetW;
+        thumbnail.setBounds(0, 0, targetW, targetH);
+        ImageSpan span = new ImageSpan(
+                thumbnail, ATTACHMENT_SRC_PREFIX + attachmentId, ImageSpan.ALIGN_BOTTOM);
+        text.setSpan(span, imgStart, imgEnd, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return pos + insertion.length();
+    }
+
+    public static long parseAttachmentId(ImageSpan span) {
+        if (span == null) return -1L;
+        String src = span.getSource();
+        if (src == null || !src.startsWith(ATTACHMENT_SRC_PREFIX)) return -1L;
+        try {
+            return Long.parseLong(src.substring(ATTACHMENT_SRC_PREFIX.length()));
+        } catch (NumberFormatException e) {
+            return -1L;
         }
     }
 

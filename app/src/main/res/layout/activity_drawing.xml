@@ -28,8 +28,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_margin="8dp"
-        app:cardCornerRadius="12dp"
-        app:cardElevation="2dp"
+        app:cardCornerRadius="16dp"
+        app:cardElevation="3dp"
         app:cardBackgroundColor="@color/white">
 
         <LinearLayout
@@ -43,6 +43,58 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
+                android:weightSum="4">
+
+                <ImageButton
+                    android:id="@+id/toolPen"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/bg_tool_button"
+                    android:src="@drawable/ic_pen"
+                    app:tint="@color/tool_button_tint"
+                    android:contentDescription="Pen" />
+
+                <ImageButton
+                    android:id="@+id/toolBrush"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_weight="1"
+                    android:layout_marginHorizontal="3dp"
+                    android:background="@drawable/bg_tool_button"
+                    android:src="@drawable/ic_brush"
+                    app:tint="@color/tool_button_tint"
+                    android:contentDescription="Brush" />
+
+                <ImageButton
+                    android:id="@+id/toolHighlighter"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_weight="1"
+                    android:layout_marginHorizontal="3dp"
+                    android:background="@drawable/bg_tool_button"
+                    android:src="@drawable/ic_highlighter"
+                    app:tint="@color/tool_button_tint"
+                    android:contentDescription="Highlighter" />
+
+                <ImageButton
+                    android:id="@+id/toolEraser"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_weight="1"
+                    android:layout_marginStart="6dp"
+                    android:background="@drawable/bg_tool_button"
+                    android:src="@drawable/ic_eraser"
+                    app:tint="@color/tool_button_tint"
+                    android:contentDescription="Eraser" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginTop="10dp"
                 android:weightSum="5">
 
                 <View
@@ -63,6 +115,7 @@
                     android:layout_height="36dp"
                     android:layout_weight="1"
                     android:layout_gravity="center"
+                    android:layout_marginStart="6dp"
                     android:background="@drawable/bg_color_swatch"
                     android:backgroundTint="#E53935"
                     android:contentDescription="Red"
@@ -75,6 +128,7 @@
                     android:layout_height="36dp"
                     android:layout_weight="1"
                     android:layout_gravity="center"
+                    android:layout_marginStart="6dp"
                     android:background="@drawable/bg_color_swatch"
                     android:backgroundTint="#1E88E5"
                     android:contentDescription="Blue"
@@ -87,6 +141,7 @@
                     android:layout_height="36dp"
                     android:layout_weight="1"
                     android:layout_gravity="center"
+                    android:layout_marginStart="6dp"
                     android:background="@drawable/bg_color_swatch"
                     android:backgroundTint="#43A047"
                     android:contentDescription="Green"
@@ -99,6 +154,7 @@
                     android:layout_height="36dp"
                     android:layout_weight="1"
                     android:layout_gravity="center"
+                    android:layout_marginStart="6dp"
                     android:background="@drawable/bg_color_swatch"
                     android:backgroundTint="#FDD835"
                     android:contentDescription="Yellow"
@@ -110,50 +166,87 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
-                android:layout_marginTop="10dp"
-                android:weightSum="3">
+                android:gravity="center_vertical"
+                android:layout_marginTop="10dp">
 
                 <TextView
-                    android:id="@+id/btnStrokeThin"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Size"
+                    android:textColor="@color/black"
+                    android:textSize="13sp"
+                    android:layout_marginEnd="8dp" />
+
+                <com.google.android.material.slider.Slider
+                    android:id="@+id/strokeSizeSlider"
                     android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:valueFrom="1"
+                    android:valueTo="48"
+                    android:value="12"
+                    android:stepSize="1"
+                    app:haloRadius="16dp"
+                    app:thumbRadius="9dp"
+                    app:trackHeight="3dp" />
+
+                <View
+                    android:id="@+id/strokeSizePreview"
+                    android:layout_width="36dp"
                     android:layout_height="36dp"
+                    android:layout_marginStart="8dp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginTop="10dp"
+                android:weightSum="4">
+
+                <ImageButton
+                    android:id="@+id/gridNone"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
                     android:layout_weight="1"
                     android:layout_marginEnd="6dp"
-                    android:gravity="center"
-                    android:text="Thin"
-                    android:textColor="@color/stroke_pill_text"
-                    android:textSize="13sp"
-                    android:background="@drawable/bg_stroke_pill"
-                    android:clickable="true"
-                    android:focusable="true" />
+                    android:background="@drawable/bg_tool_button"
+                    android:src="@drawable/ic_grid_none"
+                    app:tint="@color/tool_button_tint"
+                    android:contentDescription="No grid" />
 
-                <TextView
-                    android:id="@+id/btnStrokeMedium"
+                <ImageButton
+                    android:id="@+id/gridRuled"
                     android:layout_width="0dp"
-                    android:layout_height="36dp"
+                    android:layout_height="40dp"
                     android:layout_weight="1"
                     android:layout_marginHorizontal="3dp"
-                    android:gravity="center"
-                    android:text="Med"
-                    android:textColor="@color/stroke_pill_text"
-                    android:textSize="13sp"
-                    android:background="@drawable/bg_stroke_pill"
-                    android:clickable="true"
-                    android:focusable="true" />
+                    android:background="@drawable/bg_tool_button"
+                    android:src="@drawable/ic_grid_ruled"
+                    app:tint="@color/tool_button_tint"
+                    android:contentDescription="Ruled" />
 
-                <TextView
-                    android:id="@+id/btnStrokeThick"
+                <ImageButton
+                    android:id="@+id/gridSquare"
                     android:layout_width="0dp"
-                    android:layout_height="36dp"
+                    android:layout_height="40dp"
+                    android:layout_weight="1"
+                    android:layout_marginHorizontal="3dp"
+                    android:background="@drawable/bg_tool_button"
+                    android:src="@drawable/ic_grid_square"
+                    app:tint="@color/tool_button_tint"
+                    android:contentDescription="Square grid" />
+
+                <ImageButton
+                    android:id="@+id/gridDot"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
                     android:layout_weight="1"
                     android:layout_marginStart="6dp"
-                    android:gravity="center"
-                    android:text="Thick"
-                    android:textColor="@color/stroke_pill_text"
-                    android:textSize="13sp"
-                    android:background="@drawable/bg_stroke_pill"
-                    android:clickable="true"
-                    android:focusable="true" />
+                    android:background="@drawable/bg_tool_button"
+                    android:src="@drawable/ic_grid_dot"
+                    app:tint="@color/tool_button_tint"
+                    android:contentDescription="Dot grid" />
             </LinearLayout>
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
